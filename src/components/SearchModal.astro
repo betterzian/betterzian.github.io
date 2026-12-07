@@ -1,0 +1,266 @@
+---
+import type { Locale } from '../config/site';
+import { UI_TEXT } from '../i18n/ui';
+import { buildSearchIndex } from '../data/searchIndex';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI_TEXT[lang];
+const searchItems = await buildSearchIndex();
+const serializedIndex = JSON.stringify(searchItems).replace(/</g, '\\u003c');
+---
+
+<div id="search-modal" class="search-modal no-print" hidden role="dialog" aria-modal="true" aria-label={ui.nav.search}>
+  <div class="search-backdrop" data-close-search></div>
+  <div class="search-dialog">
+    <div class="search-input-row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="global-search-input"
+        type="search"
+        autocomplete="off"
+        placeholder={ui.search.placeholder}
+      />
+      <button type="button" class="btn btn--sm btn--ghost" data-close-search>{ui.nav.close}</button>
+    </div>
+
+    <div id="global-search-results" class="search-results">
+      <p class="search-hint">{ui.search.hint}</p>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="site-search-index" set:html={serializedIndex}></script>
+
+<script is:inline define:vars={{ lang, searchTypes: ui.search.types, emptyText: ui.search.empty }}>
+  (function () {
+    const modal = document.getElementById('search-modal');
+    const input = document.getElementById('global-search-input');
+    const resultsEl = document.getElementById('global-search-results');
+    const dataNode = document.getElementById('site-search-index');
+    if (!modal || !input || !resultsEl) return;
+
+    let indexData = [];
+    try {
+      indexData = dataNode && dataNode.textContent ? JSON.parse(dataNode.textContent) : [];
+    } catch {
+      indexData = [];
+    }
+
+    function localizeUrl(url) {
+      if (lang !== 'zh') return url;
+      if (url.startsWith('/zh/')) return url;
+      return url === '/' ? '/zh/' : '/zh' + url;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderResults(query) {
+      const q = (query || '').trim().toLowerCase();
+      const filtered = q
+        ? indexData.filter(function (item) {
+            const hay = (
+              (item.title || '') +
+              ' ' +
+              (item.titleZh || '') +
+              ' ' +
+              (item.summary || '') +
+              ' ' +
+              (item.tags || []).join(' ')
+            ).toLowerCase();
+            return hay.includes(q);
+          })
+        : indexData.slice(0, 8);
+
+      if (!filtered.length) {
+        resultsEl.innerHTML = '<p class="search-empty">' + escapeHtml(emptyText) + '</p>';
+        return;
+      }
+
+      resultsEl.innerHTML = filtered
+        .slice(0, 14)
+        .map(function (item) {
+          const title = lang === 'zh' && item.titleZh ? item.titleZh : item.title;
+          const badge = searchTypes[item.type] || item.type;
+          const href = localizeUrl(item.url);
+          return (
+            '<a class="search-result-item" href="' +
+            escapeHtml(href) +
+            '">' +
+            '<div class="search-result-head">' +
+            '<span class="search-result-title">' +
+            escapeHtml(title) +
+            '</span>' +
+            '<span class="search-result-badge">' +
+            escapeHtml(badge) +
+            '</span>' +
+            '</div>' +
+            '<div class="search-result-summary">' +
+            escapeHtml(item.summary || '') +
+            '</div>' +
+            '</a>'
+          );
+        })
+        .join('');
+    }
+
+    function openModal() {
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      renderResults(input.value);
+      input.focus();
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-open-search]')) {
+        openModal();
+      } else if (e.target.closest('[data-close-search]')) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.hidden) openModal();
+        else closeModal();
+      } else if (e.key === 'Escape' && !modal.hidden) {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', function () {
+      renderResults(input.value);
+    });
+  })();
+</script>
+
+<style>
+  .search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 10vh 1rem 1rem;
+  }
+
+  .search-modal[hidden] {
+    display: none;
+  }
+
+  .search-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(22, 20, 18, 0.52);
+    backdrop-filter: blur(4px);
+  }
+
+  .search-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 620px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  .search-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .search-input-row input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.98rem;
+    outline: none;
+    min-width: 0;
+  }
+
+  .search-results {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 0.5rem;
+  }
+
+  .search-hint,
+  .search-empty {
+    margin: 0;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  :global(.search-result-item) {
+    display: block;
+    padding: 0.78rem 0.9rem;
+    border-radius: var(--radius-md);
+    color: var(--text);
+  }
+
+  :global(.search-result-item:hover) {
+    background: var(--surface-soft);
+    color: var(--text);
+  }
+
+  :global(.search-result-head) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  :global(.search-result-title) {
+    font-weight: 600;
+    font-size: 0.93rem;
+    color: var(--text);
+  }
+
+  :global(.search-result-badge) {
+    flex-shrink: 0;
+    font-size: 0.73rem;
+    padding: 0.14rem 0.55rem;
+    border-radius: var(--radius-pill);
+    background: var(--sage-soft);
+    color: var(--sage);
+    font-weight: 500;
+  }
+
+  :global(.search-result-summary) {
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

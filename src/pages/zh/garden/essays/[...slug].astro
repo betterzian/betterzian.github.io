@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import EssayPostView from '../../../../components/views/EssayPostView.astro';
+
+export async function getStaticPaths() {
+  const essays = await getCollection('essays', ({ data }) => !data.draft);
+  return essays.map((essay) => ({
+    params: { slug: essay.id },
+    props: { essay },
+  }));
+}
+
+const { essay } = Astro.props;
+---
+
+<BaseLayout lang="zh" title={essay.data.title} description={essay.data.description}>
+  <EssayPostView essay={essay} lang="zh" />
+</BaseLayout>

@@ -1,0 +1,253 @@
+---
+import { getCollection } from 'astro:content';
+import type { Locale } from '../../config/site';
+import { UI_TEXT, localePath, formatDate, estimateReadTime } from '../../i18n/ui';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI_TEXT[lang].blog;
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const seriesList = Array.from(new Set(posts.map((p) => p.data.series).filter(Boolean))) as string[];
+const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+---
+
+<div class="container page-shell">
+  <header class="page-header">
+    <span class="page-header__eyebrow">{posts.length} {ui.articlesCount}</span>
+    <h1>{ui.title}</h1>
+    <p class="page-header__subtitle">{ui.subtitle}</p>
+  </header>
+
+  <!-- Filter Controls -->
+  <section class="card blog-controls" aria-label="Blog Filters">
+    <input
+      id="blog-filter-search"
+      type="search"
+      class="input-search"
+      placeholder={ui.searchPlaceholder}
+      autocomplete="off"
+    />
+
+    <div class="blog-filter-group">
+      <div class="filter-bar" role="group" aria-label="Series">
+        <button type="button" class="filter-chip is-active" data-blog-series="all">{ui.allSeries}</button>
+        {seriesList.map((series) => (
+          <button type="button" class="filter-chip" data-blog-series={series}>{series}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="blog-filter-group">
+      <div class="filter-bar" role="group" aria-label="Tags">
+        <button type="button" class="filter-chip is-active" data-blog-tag="all">{ui.allTags}</button>
+        {tagList.map((tag) => (
+          <button type="button" class="filter-chip" data-blog-tag={tag}>#{tag}</button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Articles List -->
+  <section class="blog-grid" id="blog-list">
+    {posts.map((post) => {
+      const readMin = estimateReadTime(post.body || '');
+      return (
+        <article
+          class="card card--interactive blog-card"
+          data-blog-item
+          data-series={post.data.series || ''}
+          data-tags={post.data.tags.join('|').toLowerCase()}
+          data-search={`${post.data.title} ${post.data.description} ${post.data.series || ''} ${post.data.tags.join(' ')}`.toLowerCase()}
+        >
+          <a href={localePath(`/blog/${post.id}/`, lang)} class="blog-card__link">
+            <div class="blog-card__meta">
+              <div class="blog-card__badges">
+                {post.data.series && <span class="pill pill--sage">{post.data.series}</span>}
+                <span class="pill pill--mono">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
+              </div>
+              <span class="mono text-muted blog-card__date">{formatDate(post.data.date, lang)}</span>
+            </div>
+
+            <h2 class="blog-card__title">{post.data.title}</h2>
+            <p class="blog-card__desc">{post.data.description}</p>
+
+            <div class="blog-card__footer">
+              <div class="blog-card__tags">
+                {post.data.tags.map((tag) => (
+                  <span class="tag-inline">#{tag}</span>
+                ))}
+              </div>
+              <span class="mono blog-card__read">{readMin} {ui.readTimeUnit}</span>
+            </div>
+          </a>
+        </article>
+      );
+    })}
+  </section>
+
+  <p id="blog-empty" class="empty-msg" hidden>{ui.noResults}</p>
+</div>
+
+<script is:inline>
+  (function () {
+    const items = Array.from(document.querySelectorAll('#blog-list [data-blog-item]'));
+    const seriesBtns = Array.from(document.querySelectorAll('[data-blog-series]'));
+    const tagBtns = Array.from(document.querySelectorAll('[data-blog-tag]'));
+    const searchInput = document.getElementById('blog-filter-search');
+    const emptyEl = document.getElementById('blog-empty');
+    if (!items.length) return;
+
+    let activeSeries = 'all';
+    let activeTag = 'all';
+
+    function applyFilter() {
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      let shown = 0;
+
+      items.forEach(function (el) {
+        const matchSeries = activeSeries === 'all' || el.dataset.series === activeSeries;
+        const tags = (el.dataset.tags || '').split('|');
+        const matchTag = activeTag === 'all' || tags.includes(activeTag.toLowerCase());
+        const matchText = !q || (el.dataset.search || '').includes(q);
+        const visible = matchSeries && matchTag && matchText;
+        el.hidden = !visible;
+        if (visible) shown += 1;
+      });
+
+      if (emptyEl) emptyEl.hidden = shown > 0;
+    }
+
+    seriesBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeSeries = btn.dataset.blogSeries || 'all';
+        seriesBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        applyFilter();
+      });
+    });
+
+    tagBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeTag = btn.dataset.blogTag || 'all';
+        tagBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        applyFilter();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+    }
+  })();
+</script>
+
+<style>
+  .blog-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 1.75rem;
+    padding: 1.2rem 1.3rem;
+  }
+
+  .blog-grid {
+    display: grid;
+    gap: 1.15rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 820px) {
+    .blog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .blog-card {
+    padding: 0;
+  }
+
+  .blog-card__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.35rem 1.45rem;
+    color: inherit;
+  }
+
+  .blog-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .blog-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .blog-card__date {
+    font-size: 0.76rem;
+  }
+
+  .blog-card__title {
+    font-size: 1.2rem;
+    line-height: 1.38;
+    margin: 0 0 0.55rem;
+    color: var(--text);
+  }
+
+  .blog-card__link:hover .blog-card__title {
+    color: var(--accent);
+  }
+
+  .blog-card__desc {
+    font-size: 0.89rem;
+    color: var(--text-muted);
+    margin: 0 0 1rem;
+    flex: 1;
+  }
+
+  .blog-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .blog-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .tag-inline {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .blog-card__read {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .empty-msg {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+</style>

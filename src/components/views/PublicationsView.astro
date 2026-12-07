@@ -1,0 +1,156 @@
+---
+import { SITE_CONFIG, type Locale } from '../../config/site';
+import { UI_TEXT } from '../../i18n/ui';
+import { PUBLICATIONS } from '../../data/publications';
+import PublicationCard from '../PublicationCard.astro';
+import PublicationInteractions from '../PublicationInteractions.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI_TEXT[lang].publications;
+const years = Array.from(new Set(PUBLICATIONS.map((p) => p.year))).sort((a, b) => b - a);
+---
+
+<div class="container page-shell">
+  <header class="page-header">
+    <span class="page-header__eyebrow">{PUBLICATIONS.length} {lang === 'zh' ? '篇论文' : 'Works'}</span>
+    <h1>{ui.title}</h1>
+    <p class="page-header__subtitle">{ui.subtitle}</p>
+    <p class="pub-meta-notes">
+      {ui.scholarPrefix}{' '}
+      <a href={SITE_CONFIG.profile.socials.googleScholar} target="_blank" rel="noreferrer">Google Scholar ↗</a>
+      <span class="dot" aria-hidden="true">·</span>
+      <span>{ui.mentorNote}</span>
+    </p>
+  </header>
+
+  <!-- Interactive Filters -->
+  <section class="pub-controls card" aria-label="Publication Filters">
+    <div class="pub-controls__top">
+      <div class="filter-bar" role="group" aria-label="Category">
+        <button type="button" class="filter-chip is-active" data-pub-cat="all">{ui.filterAll}</button>
+        <button type="button" class="filter-chip" data-pub-cat="journals">{ui.filterJournals}</button>
+        <button type="button" class="filter-chip" data-pub-cat="manuscripts">{ui.filterManuscripts}</button>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Year">
+        <button type="button" class="filter-chip is-active" data-pub-year="all">{ui.allYears}</button>
+        {years.map((y) => (
+          <button type="button" class="filter-chip mono" data-pub-year={String(y)}>{y}</button>
+        ))}
+      </div>
+    </div>
+
+    <input
+      id="pub-filter-search"
+      type="search"
+      class="input-search"
+      placeholder={ui.searchPlaceholder}
+      autocomplete="off"
+    />
+  </section>
+
+  <!-- Publications List -->
+  <section class="stack-md pub-list" id="publications-list">
+    {PUBLICATIONS.map((pub) => (
+      <PublicationCard pub={pub} lang={lang} />
+    ))}
+    <p id="pub-empty-state" class="empty-msg" hidden>{ui.empty}</p>
+  </section>
+</div>
+
+<PublicationInteractions />
+
+<script is:inline>
+  (function () {
+    const items = Array.from(document.querySelectorAll('#publications-list [data-pub-item]'));
+    const catBtns = Array.from(document.querySelectorAll('[data-pub-cat]'));
+    const yearBtns = Array.from(document.querySelectorAll('[data-pub-year]'));
+    const searchInput = document.getElementById('pub-filter-search');
+    const emptyEl = document.getElementById('pub-empty-state');
+    if (!items.length) return;
+
+    let activeCat = 'all';
+    let activeYear = 'all';
+
+    function applyFilter() {
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      let shown = 0;
+
+      items.forEach(function (el) {
+        const matchCat = activeCat === 'all' || el.dataset.category === activeCat;
+        const matchYear = activeYear === 'all' || el.dataset.year === activeYear;
+        const matchText = !q || (el.dataset.search || '').includes(q);
+        const visible = matchCat && matchYear && matchText;
+        el.hidden = !visible;
+        if (visible) shown += 1;
+      });
+
+      if (emptyEl) emptyEl.hidden = shown > 0;
+    }
+
+    catBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeCat = btn.dataset.pubCat || 'all';
+        catBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        applyFilter();
+      });
+    });
+
+    yearBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeYear = btn.dataset.pubYear || 'all';
+        yearBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        applyFilter();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+    }
+  })();
+</script>
+
+<style>
+  .pub-meta-notes {
+    margin: 0.85rem 0 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .pub-meta-notes .dot {
+    color: var(--border-strong);
+  }
+
+  .pub-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-bottom: 1.5rem;
+    padding: 1.15rem 1.25rem;
+  }
+
+  .pub-controls__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .empty-msg {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+</style>

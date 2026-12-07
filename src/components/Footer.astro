@@ -1,0 +1,94 @@
+---
+import { SITE_CONFIG, type Locale } from '../config/site';
+import { UI_TEXT, t } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI_TEXT[lang];
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer no-print">
+  <div class="container footer-inner">
+    <div class="footer-left">
+      <div class="footer-brand">
+        <span class="font-serif footer-name">{t(SITE_CONFIG.profile.name, lang)}</span>
+        <span class="footer-dot" aria-hidden="true">·</span>
+        <span class="text-muted">© {year}</span>
+      </div>
+      <p class="footer-tagline">{ui.footer.rights}</p>
+    </div>
+
+    <div class="footer-links">
+      <a href={SITE_CONFIG.profile.socials.googleScholar} target="_blank" rel="noreferrer">Google Scholar</a>
+      <a href={SITE_CONFIG.profile.socials.github} target="_blank" rel="noreferrer">GitHub</a>
+      <a href={SITE_CONFIG.profile.socials.orcid} target="_blank" rel="noreferrer">ORCID</a>
+      <a href={`mailto:${SITE_CONFIG.profile.email}`}>Email</a>
+      <a href="/rss.xml">{ui.footer.rss}</a>
+      <a href="#main-content">{ui.footer.backToTop} ↑</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 2rem 0;
+    margin-top: auto;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer-inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.92rem;
+  }
+
+  .footer-name {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .footer-dot {
+    color: var(--border-strong);
+  }
+
+  .footer-tagline {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.15rem;
+    font-size: 0.84rem;
+  }
+
+  .footer-links a {
+    color: var(--text-muted);
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+</style>

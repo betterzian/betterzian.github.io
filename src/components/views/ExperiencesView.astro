@@ -1,0 +1,227 @@
+---
+import type { Locale } from '../../config/site';
+import { UI_TEXT, t } from '../../i18n/ui';
+import { EDUCATION, EXPERIENCES } from '../../data/experiences';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI_TEXT[lang].experiences;
+---
+
+<div class="container page-shell stack-lg">
+  <header class="page-header">
+    <span class="page-header__eyebrow">{lang === 'zh' ? '履历与实践' : 'Timeline'}</span>
+    <h1>{ui.title}</h1>
+    <p class="page-header__subtitle">{ui.subtitle}</p>
+  </header>
+
+  <!-- Education -->
+  <section aria-labelledby="edu-heading">
+    <div class="section-head">
+      <h2 id="edu-heading">{ui.educationHeading}</h2>
+    </div>
+    <div class="edu-grid">
+      {EDUCATION.map((edu) => (
+        <article class="card edu-card">
+          <div class="edu-top">
+            <span class="pill pill--sage mono">{t(edu.period, lang)}</span>
+            <span class="text-muted edu-loc">{t(edu.location, lang)}</span>
+          </div>
+          <h3 class="edu-school">{t(edu.school, lang)}</h3>
+          <p class="edu-degree">{t(edu.degree, lang)}</p>
+          <p class="edu-college">{t(edu.college, lang)}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Research & Industry Projects -->
+  <section aria-labelledby="proj-heading">
+    <div class="section-head">
+      <h2 id="proj-heading">{ui.projectsHeading}</h2>
+    </div>
+    <div class="stack-md">
+      {EXPERIENCES.map((exp, idx) => (
+        <article class="card project-card">
+          <div class="project-head">
+            <div class="project-head__left">
+              <span class="pill pill--accent mono">0{idx + 1}</span>
+              <span class="pill pill--sage">{t(exp.role, lang)}</span>
+              <span class="mono project-period">{t(exp.period, lang)}</span>
+            </div>
+            <span class="project-org">{t(exp.organization, lang)}</span>
+          </div>
+
+          <h3 class="project-title">{t(exp.title, lang)}</h3>
+
+          <div class="project-tags">
+            {exp.tags.map((tag) => (
+              <span class="pill pill--mono">{tag}</span>
+            ))}
+          </div>
+
+          <div class="project-section">
+            <div class="project-label">{ui.overview}</div>
+            <p>{t(exp.overview, lang)}</p>
+          </div>
+
+          <div class="project-section">
+            <div class="project-label">{ui.responsibilities}</div>
+            <ul class="project-list">
+              {exp.responsibilities[lang].map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          {(exp.outcome || exp.codeUrl) && (
+            <div class="project-outcome">
+              {exp.outcome && (
+                <div>
+                  <span class="project-outcome__label">{ui.outcome}: </span>
+                  <span>{t(exp.outcome, lang)}</span>
+                </div>
+              )}
+              {exp.codeUrl && (
+                <a class="btn btn--sm" href={exp.codeUrl} target="_blank" rel="noreferrer">
+                  GitHub ↗
+                </a>
+              )}
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+</div>
+
+<style>
+  .edu-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 768px) {
+    .edu-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .edu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .edu-loc {
+    font-size: 0.82rem;
+  }
+
+  .edu-school {
+    margin: 0 0 0.3rem;
+    font-size: 1.25rem;
+  }
+
+  .edu-degree {
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 0.2rem;
+  }
+
+  .edu-college {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .project-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .project-head__left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .project-period {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .project-org {
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .project-title {
+    font-size: 1.3rem;
+    margin: 0 0 0.75rem;
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .project-section {
+    margin-bottom: 0.95rem;
+  }
+
+  .project-section p {
+    margin: 0;
+    font-size: 0.94rem;
+  }
+
+  .project-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .project-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--text-secondary);
+    font-size: 0.93rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+  }
+
+  .project-outcome {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--sage-soft);
+    color: var(--sage);
+    font-size: 0.89rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .project-outcome__label {
+    font-weight: 600;
+  }
+</style>

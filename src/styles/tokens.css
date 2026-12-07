@@ -1,0 +1,81 @@
+:root {
+  /* Warm Stone Light Palette (Style D - Editorial Warm Digital Garden) */
+  --bg: #f5f2ec;
+  --surface: #fcfbf8;
+  --surface-soft: #efebe2;
+  --surface-hover: #e9e3d7;
+  --border: #e4ddd0;
+  --border-strong: #d3c9b8;
+
+  --text: #231f1b;
+  --text-secondary: #4a433c;
+  --text-muted: #6e665d;
+
+  --accent: #b45334;
+  --accent-hover: #994328;
+  --accent-soft: #f6e7e1;
+  --accent-contrast: #fcfbf8;
+
+  --sage: #2f5e47;
+  --sage-soft: #e6efe9;
+
+  --code-bg: #f2eee6;
+  --header-bg: rgba(245, 242, 236, 0.86);
+  --shadow-sm: 0 1px 2px rgba(35, 31, 27, 0.04), 0 4px 12px rgba(35, 31, 27, 0.03);
+  --shadow-md: 0 6px 24px -8px rgba(35, 31, 27, 0.1), 0 1px 3px rgba(35, 31, 27, 0.05);
+
+  /* Typography */
+  --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout Rhythm */
+  --max-width: 1080px;
+  --reading-width: 740px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --header-height: 64px;
+  --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  /* Warm Espresso Dark Palette (Zero purple, zero neon) */
+  --bg: #161412;
+  --surface: #1f1c19;
+  --surface-soft: #282420;
+  --surface-hover: #302b26;
+  --border: #332d27;
+  --border-strong: #463e36;
+
+  --text: #ece7df;
+  --text-secondary: #cdc4b8;
+  --text-muted: #9e9589;
+
+  --accent: #da7b58;
+  --accent-hover: #e58e6d;
+  --accent-soft: #33231d;
+  --accent-contrast: #161412;
+
+  --sage: #7ec09e;
+  --sage-soft: #1e2d25;
+
+  --code-bg: #1b1815;
+  --header-bg: rgba(22, 20, 18, 0.86);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24), 0 4px 12px rgba(0, 0, 0, 0.16);
+  --shadow-md: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
+}
+
+/* Shiki dual-theme sync */
+html[data-theme="dark"] .astro-code,
+html[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--code-bg) !important;
+}
+
+html:not([data-theme="dark"]) .astro-code,
+html:not([data-theme="dark"]) .astro-code span {
+  color: var(--shiki-light) !important;
+  background-color: var(--code-bg) !important;
+}

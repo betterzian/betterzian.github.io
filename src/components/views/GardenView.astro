@@ -1,0 +1,608 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG, getEnabledGardenModules, type Locale, type GardenModuleKey } from '../../config/site';
+import { UI_TEXT, localePath, t, formatDate } from '../../i18n/ui';
+import { READING_LIST, USES_TOOLBOX, GALLERY_PHOTOS } from '../../data/garden';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI_TEXT[lang].garden;
+const defaultModules = SITE_CONFIG.modules.garden;
+const enabledModules = getEnabledGardenModules();
+
+const essays = (await getCollection('essays', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const moduleOrder: GardenModuleKey[] = ['essays', 'reading', 'uses', 'gallery'];
+
+const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string; zh: string }> = {
+  reading: { en: 'Reading', zh: '在读' },
+  finished: { en: 'Finished', zh: '已读' },
+  recommended: { en: 'Favorite', zh: '推荐' },
+};
+---
+
+<div class="container page-shell">
+  <header class="page-header garden-header">
+    <div>
+      <span class="page-header__eyebrow">{lang === 'zh' ? '个人自留地' : 'Personal Space'}</span>
+      <h1>{ui.title}</h1>
+      <p class="page-header__subtitle">{ui.subtitle}</p>
+    </div>
+
+    <!-- Quick Module Filter + Adaptive Layout Preset Switcher -->
+    <div class="garden-toolbar">
+      <div class="filter-bar" role="group" aria-label="Module Quick Filter">
+        <button type="button" class="filter-chip is-active" data-garden-focus="all">{ui.allModules}</button>
+        {moduleOrder.map((key) => (
+          <button
+            type="button"
+            class="filter-chip"
+            data-garden-focus={key}
+            hidden={!defaultModules[key]}
+          >
+            {ui.modules[key].short}
+          </button>
+        ))}
+      </div>
+
+      <button type="button" class="btn btn--sm" id="toggle-layout-drawer" aria-expanded="false">
+        ⚙ {ui.customizeLayout}
+      </button>
+    </div>
+
+    <!-- Collapsible Adaptive Layout Customizer (Test 1/2/3/4 modules live + Copy site.ts config) -->
+    <div id="layout-customizer" class="customizer-panel" hidden>
+      <p class="customizer-hint">{ui.customizeHint}</p>
+
+      <div class="customizer-checks">
+        {moduleOrder.map((key) => (
+          <label class="customizer-check">
+            <input
+              type="checkbox"
+              data-module-toggle={key}
+              checked={defaultModules[key]}
+            />
+            <span>{ui.modules[key].title}</span>
+          </label>
+        ))}
+      </div>
+
+      <div class="customizer-foot">
+        <div class="customizer-status">
+          <span class="pill pill--sage" id="preset-status-badge">
+            {ui.layoutPresetNames[enabledModules.length as 0 | 1 | 2 | 3 | 4]}
+          </span>
+        </div>
+        <div class="customizer-actions">
+          <button type="button" class="btn btn--sm btn--primary" id="copy-garden-config">{ui.copyConfig}</button>
+          <button type="button" class="btn btn--sm" id="reset-garden-config">{ui.resetConfig}</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <p class="template-notice">{ui.templateNotice}</p>
+
+  <!-- Adaptive 0 / 1 / 2 / 3 / 4 Module Grid -->
+  <div id="garden-adaptive-grid" class="adaptive-grid" data-count={String(enabledModules.length)}>
+    <!-- Module 1: Essays & Life -->
+    <section id="essays" class="card adaptive-item" data-garden-module="essays" hidden={!defaultModules.essays}>
+      <div class="mod-head">
+        <div>
+          <h2>{ui.modules.essays.title}</h2>
+          <p class="mod-desc">{ui.modules.essays.desc}</p>
+        </div>
+        <span class="pill pill--accent">{ui.modules.essays.short}</span>
+      </div>
+
+      <div class="module-items-grid stack-sm">
+        {essays.map((essay) => (
+          <a href={localePath(`/garden/essays/${essay.id}/`, lang)} class="card-soft essay-card">
+            <div class="essay-card__top">
+              {essay.data.mood && <span class="pill pill--sage">{essay.data.mood}</span>}
+              <span class="mono text-muted essay-card__date">{formatDate(essay.data.date, lang)}</span>
+            </div>
+            <h3 class="essay-card__title">
+              {lang === 'en' && essay.data.titleEn ? essay.data.titleEn : essay.data.title}
+            </h3>
+            <p class="essay-card__desc">
+              {lang === 'en' && essay.data.descriptionEn ? essay.data.descriptionEn : essay.data.description}
+            </p>
+            <span class="essay-card__more">{ui.readEssay} →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Module 2: Reading List -->
+    <section id="reading" class="card adaptive-item" data-garden-module="reading" hidden={!defaultModules.reading}>
+      <div class="mod-head">
+        <div>
+          <h2>{ui.modules.reading.title}</h2>
+          <p class="mod-desc">{ui.modules.reading.desc}</p>
+        </div>
+        <span class="pill pill--sage">{ui.modules.reading.short}</span>
+      </div>
+
+      <div class="module-items-grid stack-sm">
+        {READING_LIST.map((book) => (
+          <article class="card-soft reading-card">
+            <div class="reading-top">
+              <span class="pill pill--mono">{book.year}</span>
+              <span class="pill pill--accent">{t(statusLabels[book.status], lang)}</span>
+            </div>
+            <h3 class="reading-title">{book.title}</h3>
+            <div class="reading-author">{book.author}</div>
+            <p class="reading-note">{t(book.note, lang)}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Module 3: Uses / Toolbox -->
+    <section id="uses" class="card adaptive-item" data-garden-module="uses" hidden={!defaultModules.uses}>
+      <div class="mod-head">
+        <div>
+          <h2>{ui.modules.uses.title}</h2>
+          <p class="mod-desc">{ui.modules.uses.desc}</p>
+        </div>
+        <span class="pill">{ui.modules.uses.short}</span>
+      </div>
+
+      <div class="module-items-grid stack-sm">
+        {USES_TOOLBOX.map((cat) => (
+          <div class="card-soft uses-group">
+            <h3 class="uses-group__title">{t(cat.title, lang)}</h3>
+            <ul class="uses-list">
+              {cat.items.map((item) => (
+                <li class="uses-item">
+                  <div class="uses-item__head">
+                    <strong>{item.name}</strong>
+                    {item.tag && <span class="pill pill--mono">{item.tag}</span>}
+                  </div>
+                  <p>{t(item.detail, lang)}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Module 4: Visual Moments Gallery -->
+    <section id="gallery" class="card adaptive-item" data-garden-module="gallery" hidden={!defaultModules.gallery}>
+      <div class="mod-head">
+        <div>
+          <h2>{ui.modules.gallery.title}</h2>
+          <p class="mod-desc">{ui.modules.gallery.desc}</p>
+        </div>
+        <span class="pill pill--sage">{ui.modules.gallery.short}</span>
+      </div>
+
+      <div class="gallery-grid module-items-grid module-items-grid--gallery">
+        {GALLERY_PHOTOS.map((photo) => (
+          <figure class="gallery-card">
+            <div class="gallery-card__frame">
+              <img src={photo.src} alt={t(photo.title, lang)} loading="lazy" />
+            </div>
+            <figcaption class="gallery-card__cap">
+              <div class="gallery-card__head">
+                <strong>{t(photo.title, lang)}</strong>
+                <span class="mono">{photo.date}</span>
+              </div>
+              <p>{t(photo.caption, lang)}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <p id="garden-empty-notice" class="empty-msg" hidden>
+    {lang === 'zh'
+      ? '当前已隐藏全部生活花园模块，可在上方“模块布局预案切换”中重新勾选。'
+      : 'All garden modules are hidden in this preview. Re-enable any module in the customizer above.'}
+  </p>
+</div>
+
+<script
+  is:inline
+  define:vars={{
+    defaultModules,
+    presetNames: ui.layoutPresetNames,
+    copyLabel: ui.copyConfig,
+    copiedLabel: ui.configCopied,
+  }}
+>
+  (function () {
+    const grid = document.getElementById('garden-adaptive-grid');
+    const drawerBtn = document.getElementById('toggle-layout-drawer');
+    const drawer = document.getElementById('layout-customizer');
+    const statusBadge = document.getElementById('preset-status-badge');
+    const copyBtn = document.getElementById('copy-garden-config');
+    const resetBtn = document.getElementById('reset-garden-config');
+    const emptyNotice = document.getElementById('garden-empty-notice');
+    if (!grid) return;
+
+    const moduleEls = Array.from(grid.querySelectorAll('[data-garden-module]'));
+    const focusBtns = Array.from(document.querySelectorAll('[data-garden-focus]'));
+    const checkInputs = Array.from(document.querySelectorAll('[data-module-toggle]'));
+
+    const state = {
+      enabled: Object.assign({}, defaultModules),
+      focus: 'all',
+    };
+
+    function syncLayout() {
+      let visibleCount = 0;
+      let firstVisibleEl = null;
+
+      moduleEls.forEach(function (el) {
+        const key = el.dataset.gardenModule;
+        const isEnabled = Boolean(state.enabled[key]);
+        const isFocused = state.focus === 'all' || state.focus === key;
+        const show = isEnabled && isFocused;
+        el.hidden = !show;
+        el.classList.remove('is-featured-span');
+        if (show) {
+          visibleCount += 1;
+          if (!firstVisibleEl) firstVisibleEl = el;
+        }
+      });
+
+      if (visibleCount === 3 && firstVisibleEl) {
+        firstVisibleEl.classList.add('is-featured-span');
+      }
+
+      grid.setAttribute('data-count', String(visibleCount));
+
+      // Keep quick filter chips synced with enabled modules
+      focusBtns.forEach(function (btn) {
+        const key = btn.dataset.gardenFocus;
+        if (key !== 'all') {
+          btn.hidden = !state.enabled[key];
+        }
+        btn.classList.toggle('is-active', key === state.focus);
+      });
+
+      if (statusBadge) {
+        statusBadge.textContent = presetNames[visibleCount] || '';
+      }
+
+      if (emptyNotice) {
+        emptyNotice.hidden = visibleCount > 0;
+      }
+    }
+
+    if (drawerBtn && drawer) {
+      drawerBtn.addEventListener('click', function () {
+        const willOpen = drawer.hidden;
+        drawer.hidden = !willOpen;
+        drawerBtn.setAttribute('aria-expanded', String(willOpen));
+      });
+    }
+
+    focusBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.focus = btn.dataset.gardenFocus || 'all';
+        syncLayout();
+      });
+    });
+
+    checkInputs.forEach(function (input) {
+      input.addEventListener('change', function () {
+        const key = input.dataset.moduleToggle;
+        state.enabled[key] = input.checked;
+        if (state.focus === key && !input.checked) {
+          state.focus = 'all';
+        }
+        syncLayout();
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        state.enabled = Object.assign({}, defaultModules);
+        state.focus = 'all';
+        checkInputs.forEach(function (input) {
+          input.checked = Boolean(state.enabled[input.dataset.moduleToggle]);
+        });
+        syncLayout();
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        const snippet = [
+          'garden: {',
+          '  essays: ' + Boolean(state.enabled.essays) + ',',
+          '  reading: ' + Boolean(state.enabled.reading) + ',',
+          '  uses: ' + Boolean(state.enabled.uses) + ',',
+          '  gallery: ' + Boolean(state.enabled.gallery) + ',',
+          '},',
+        ].join('\n');
+        navigator.clipboard.writeText(snippet).then(function () {
+          copyBtn.textContent = copiedLabel;
+          setTimeout(function () {
+            copyBtn.textContent = copyLabel;
+          }, 1800);
+        });
+      });
+    }
+
+    syncLayout();
+  })();
+</script>
+
+<style>
+  .garden-toolbar {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .customizer-panel {
+    margin-top: 1rem;
+    padding: 1.05rem 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .customizer-hint {
+    margin: 0 0 0.85rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .customizer-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.2rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .customizer-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .customizer-check input {
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+  }
+
+  .customizer-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .customizer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .template-notice {
+    margin: 0 0 1.25rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .mod-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mod-head h2 {
+    margin: 0 0 0.2rem;
+    font-size: 1.32rem;
+  }
+
+  .mod-desc {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  /* Essays */
+  .essay-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    color: inherit;
+  }
+
+  .essay-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .essay-card__date {
+    font-size: 0.75rem;
+  }
+
+  .essay-card__title {
+    margin: 0;
+    font-size: 1.04rem;
+    line-height: 1.4;
+  }
+
+  .essay-card:hover .essay-card__title {
+    color: var(--accent);
+  }
+
+  .essay-card__desc {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .essay-card__more {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--accent);
+    margin-top: 0.15rem;
+  }
+
+  /* Reading */
+  .reading-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .reading-title {
+    margin: 0 0 0.15rem;
+    font-size: 1rem;
+  }
+
+  .reading-author {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .reading-note {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  /* Uses */
+  .uses-group__title {
+    margin: 0 0 0.6rem;
+    font-size: 0.98rem;
+  }
+
+  .uses-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .uses-item__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .uses-item p {
+    margin: 0.2rem 0 0;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+  }
+
+  /* Gallery */
+  .gallery-grid {
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 560px) {
+    .gallery-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1040px) {
+    :global(.adaptive-grid[data-count="3"]) .gallery-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .gallery-card {
+    margin: 0;
+    background: var(--surface-soft);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .gallery-card__frame {
+    overflow: hidden;
+  }
+
+  .gallery-card__frame img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 280ms ease;
+  }
+
+  .gallery-card:hover .gallery-card__frame img {
+    transform: scale(1.03);
+  }
+
+  .gallery-card__cap {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .gallery-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+
+  .gallery-card__head span {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .gallery-card__cap p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .empty-msg {
+    margin-top: 1.5rem;
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+</style>

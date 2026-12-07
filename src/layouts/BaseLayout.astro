@@ -1,0 +1,131 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/prose.css';
+import '../styles/print.css';
+
+import { SITE_CONFIG, type Locale } from '../config/site';
+import { t } from '../i18n/ui';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SearchModal from '../components/SearchModal.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang: Locale;
+  canonicalPath?: string;
+}
+
+const { title, description, lang, canonicalPath } = Astro.props;
+const siteBrand = t(SITE_CONFIG.brand.title, lang);
+const fullTitle = title ? `${title} · ${siteBrand}` : `${siteBrand} — ${t(SITE_CONFIG.brand.tagline, lang)}`;
+const metaDescription = description || t(SITE_CONFIG.brand.description, lang);
+const canonicalUrl = new URL(canonicalPath || Astro.url.pathname, SITE_CONFIG.siteUrl).toString();
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={siteBrand} href="/rss.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={new URL(SITE_CONFIG.profile.avatar, SITE_CONFIG.siteUrl).toString()} />
+
+    <!-- Editorial Serif + Clean Sans + Technical Mono Fonts (graceful swap to local CJK serif/sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Anti-FOUC theme initialization -->
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('site-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <Header lang={lang} currentPath={Astro.url.pathname} />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <SearchModal lang={lang} />
+
+    <!-- Global Theme Sync & Code Copy Enhancer -->
+    <script is:inline>
+      (function () {
+        function setTheme(nextTheme) {
+          document.documentElement.setAttribute('data-theme', nextTheme);
+          localStorage.setItem('site-theme', nextTheme);
+          window.dispatchEvent(new CustomEvent('site-theme-change', { detail: { theme: nextTheme } }));
+        }
+
+        document.addEventListener('click', function (e) {
+          const toggleBtn = e.target.closest('[data-theme-toggle]');
+          if (!toggleBtn) return;
+          const current = document.documentElement.getAttribute('data-theme') || 'light';
+          setTheme(current === 'dark' ? 'light' : 'dark');
+        });
+
+        // Wrap markdown tables for mobile horizontal scrolling & add copy buttons to code blocks
+        const proseEl = document.querySelector('.prose');
+        if (proseEl) {
+          proseEl.querySelectorAll('table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('table-scroll')) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'table-scroll';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+
+          const isZh = document.documentElement.lang.startsWith('zh');
+          const labelCopy = isZh ? '复制' : 'Copy';
+          const labelCopied = isZh ? '已复制' : 'Copied';
+
+          proseEl.querySelectorAll('pre').forEach(function (pre) {
+            if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrap')) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'code-block-wrap';
+            pre.parentNode.insertBefore(wrap, pre);
+            wrap.appendChild(pre);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'code-copy-btn';
+            btn.textContent = labelCopy;
+            btn.addEventListener('click', function () {
+              const code = pre.innerText || '';
+              navigator.clipboard.writeText(code).then(function () {
+                btn.textContent = labelCopied;
+                btn.classList.add('is-copied');
+                setTimeout(function () {
+                  btn.textContent = labelCopy;
+                  btn.classList.remove('is-copied');
+                }, 1600);
+              });
+            });
+            wrap.appendChild(btn);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

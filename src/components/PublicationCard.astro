@@ -1,0 +1,234 @@
+---
+import type { Publication } from '../data/publications';
+import type { Locale } from '../config/site';
+import { UI_TEXT } from '../i18n/ui';
+
+interface Props {
+  pub: Publication;
+  lang: Locale;
+  compact?: boolean;
+}
+
+const { pub, lang, compact = false } = Astro.props;
+const ui = UI_TEXT[lang].publications;
+---
+
+<article
+  class:list={['pub-card', { 'pub-card--compact': compact }]}
+  data-pub-item
+  data-category={pub.category}
+  data-year={String(pub.year)}
+  data-search={`${pub.title} ${pub.venue} ${pub.authors.map((a) => a.name).join(' ')} ${pub.tags.join(' ')}`.toLowerCase()}
+>
+  <div class="pub-meta-row">
+    <span class:list={['pill pill--mono', pub.category === 'journals' ? 'pill--accent' : 'pill--sage']}>
+      {pub.venueShort}
+    </span>
+    <span class="pub-date mono">{pub.date}</span>
+  </div>
+
+  <h3 class="pub-title">
+    {pub.paperUrl ? (
+      <a href={pub.paperUrl} target="_blank" rel="noreferrer">{pub.title}</a>
+    ) : (
+      pub.title
+    )}
+  </h3>
+
+  <p class="pub-authors">
+    {pub.authors.map((author, idx) => (
+      <>
+        {idx > 0 && ', '}
+        <span class:list={[{ 'author-self': author.self }]}>
+          {author.name}{author.mentor ? '†' : ''}
+        </span>
+      </>
+    ))}
+  </p>
+
+  <p class="pub-venue">{pub.venue}</p>
+
+  {lang === 'zh' && !compact && (
+    <p class="pub-summary-zh">{pub.summaryZh}</p>
+  )}
+
+  <div class="pub-actions">
+    {pub.paperUrl && (
+      <a class="btn btn--sm btn--primary" href={pub.paperUrl} target="_blank" rel="noreferrer">
+        {ui.paper} ↗
+      </a>
+    )}
+    {pub.codeUrl && (
+      <a class="btn btn--sm" href={pub.codeUrl} target="_blank" rel="noreferrer">
+        {ui.code} ↗
+      </a>
+    )}
+    {pub.slidesUrl && (
+      <a class="btn btn--sm" href={pub.slidesUrl} target="_blank" rel="noreferrer">
+        {ui.slides} ↗
+      </a>
+    )}
+    <button
+      type="button"
+      class="btn btn--sm"
+      data-toggle-panel={`abs-${pub.id}-${compact ? 'c' : 'f'}`}
+      aria-expanded="false"
+    >
+      {ui.abstract}
+    </button>
+    {pub.bibtex && (
+      <button
+        type="button"
+        class="btn btn--sm"
+        data-toggle-panel={`bib-${pub.id}-${compact ? 'c' : 'f'}`}
+        aria-expanded="false"
+      >
+        {ui.bibtex}
+      </button>
+    )}
+  </div>
+
+  <div id={`abs-${pub.id}-${compact ? 'c' : 'f'}`} class="pub-drawer" hidden>
+    <p class="pub-drawer__text">{pub.abstract}</p>
+  </div>
+
+  {pub.bibtex && (
+    <div id={`bib-${pub.id}-${compact ? 'c' : 'f'}`} class="pub-drawer" hidden>
+      <div class="bib-head">
+        <span class="mono">BibTeX</span>
+        <button
+          type="button"
+          class="btn btn--sm"
+          data-copy-bibtex={pub.bibtex}
+          data-copy-label={ui.copyBibtex}
+          data-copied-label={ui.copied}
+        >
+          {ui.copyBibtex}
+        </button>
+      </div>
+      <pre class="bib-code"><code>{pub.bibtex}</code></pre>
+    </div>
+  )}
+</article>
+
+<style>
+  .pub-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.35rem 1.45rem;
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .pub-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .pub-card--compact {
+    padding: 1.15rem 1.25rem;
+    border-radius: var(--radius-md);
+  }
+
+  .pub-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .pub-date {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .pub-title {
+    font-size: 1.12rem;
+    line-height: 1.38;
+    margin: 0 0 0.45rem;
+  }
+
+  .pub-title a {
+    color: var(--text);
+  }
+
+  .pub-title a:hover {
+    color: var(--accent);
+  }
+
+  .pub-authors {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0 0 0.25rem;
+  }
+
+  .author-self {
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
+  .pub-venue {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin: 0 0 0.65rem;
+  }
+
+  .pub-summary-zh {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin: 0 0 0.85rem;
+    padding: 0.6rem 0.85rem;
+    background: var(--surface-soft);
+    border-radius: var(--radius-sm);
+  }
+
+  .pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+  }
+
+  .pub-drawer {
+    margin-top: 0.9rem;
+    padding: 0.95rem 1.05rem;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .pub-drawer__text {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.72;
+    color: var(--text-secondary);
+  }
+
+  .bib-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.55rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .bib-code {
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+</style>

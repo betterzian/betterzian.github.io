@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout lang="en" title="404">
+  <div class="container page-shell" style="max-width: 640px; text-align: center;">
+    <div class="card" style="padding: 3rem 1.75rem;">
+      <span class="pill pill--accent mono">404</span>
+      <h1 style="margin: 1rem 0 0.6rem;">Page not found / 页面未找到</h1>
+      <p style="margin-bottom: 1.5rem;">
+        The page you’re looking for may have moved during the site redesign.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="/" class="btn btn--primary">Home (EN)</a>
+        <a href="/zh/" class="btn">回到首页 (中文)</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

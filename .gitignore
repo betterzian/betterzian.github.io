@@ -1,14 +1,18 @@
-# Ignore the contents of the _site directory and other cache directories
-_site/
-.sass-cache/
+# Build output
+dist/
+.astro/
 
-# Ignore the directory for local files during development
-local/
+# Dependencies
+node_modules/
 
-# Ignore the Gemfile that is generated
-Gemfile.lock
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# Ingore files created by npm
-node_modules
-package-lock.json
+# Environment & OS
+.env
+.env.*
 .DS_Store
+Thumbs.db

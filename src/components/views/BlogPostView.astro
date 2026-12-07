@@ -1,0 +1,211 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import type { Locale } from '../../config/site';
+import { UI_TEXT, localePath, formatDate, estimateReadTime } from '../../i18n/ui';
+import TableOfContents from '../TableOfContents.astro';
+import GiscusComments from '../GiscusComments.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  prevPost?: CollectionEntry<'blog'>;
+  nextPost?: CollectionEntry<'blog'>;
+  lang: Locale;
+}
+
+const { post, prevPost, nextPost, lang } = Astro.props;
+const ui = UI_TEXT[lang].blog;
+const { Content, headings } = await render(post);
+const readMin = estimateReadTime(post.body || '');
+---
+
+<div class="container page-shell">
+  <div class="back-row">
+    <a href={localePath('/blog/', lang)} class="back-link">← {ui.backToBlog}</a>
+  </div>
+
+  <div class="article-layout">
+    <article class="article-main">
+      <div class="card article-card">
+        <header class="article-header">
+          <div class="article-badges">
+            {post.data.series && <span class="pill pill--sage">{post.data.series}</span>}
+            <span class="pill pill--mono">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
+            {post.data.tags.map((tag) => (
+              <span class="pill">#{tag}</span>
+            ))}
+          </div>
+
+          <h1 class="article-title">{post.data.title}</h1>
+
+          <div class="article-meta mono">
+            <span>{formatDate(post.data.date, lang)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{readMin} {ui.readTimeUnit}</span>
+          </div>
+        </header>
+
+        <!-- Mobile TOC slots cleanly right here via CSS visibility -->
+        <div class="mobile-toc-slot">
+          <TableOfContents headings={headings} lang={lang} />
+        </div>
+
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+
+      <!-- Prev / Next Navigation -->
+      {(prevPost || nextPost) && (
+        <nav class="post-nav" aria-label="Post pagination">
+          {prevPost ? (
+            <a href={localePath(`/blog/${prevPost.id}/`, lang)} class="card card--interactive post-nav__item">
+              <span class="post-nav__label">← {ui.previousPost}</span>
+              <span class="post-nav__title">{prevPost.data.title}</span>
+            </a>
+          ) : (
+            <div></div>
+          )}
+
+          {nextPost && (
+            <a href={localePath(`/blog/${nextPost.id}/`, lang)} class="card card--interactive post-nav__item post-nav__item--next">
+              <span class="post-nav__label">{ui.nextPost} →</span>
+              <span class="post-nav__title">{nextPost.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
+
+      <GiscusComments lang={lang} />
+    </article>
+
+    <div class="desktop-toc-slot">
+      <TableOfContents headings={headings} lang={lang} />
+    </div>
+  </div>
+</div>
+
+<style>
+  .back-row {
+    margin-bottom: 1.25rem;
+  }
+
+  .back-link {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 1024px) {
+    .article-layout {
+      grid-template-columns: minmax(0, 1fr) 230px;
+    }
+  }
+
+  .article-card {
+    padding: 1.45rem 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .article-card {
+      padding: 2.25rem 2.5rem;
+    }
+  }
+
+  .article-header {
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .article-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .article-title {
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    line-height: 1.28;
+    margin: 0 0 0.75rem;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .mobile-toc-slot {
+    display: block;
+  }
+
+  .desktop-toc-slot {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .mobile-toc-slot {
+      display: none;
+    }
+
+    .desktop-toc-slot {
+      display: block;
+    }
+  }
+
+  .post-nav {
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 640px) {
+    .post-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .post-nav__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem 1.2rem;
+    color: inherit;
+  }
+
+  .post-nav__item--next {
+    text-align: right;
+  }
+
+  .post-nav__label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .post-nav__title {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .post-nav__item:hover .post-nav__title {
+    color: var(--accent);
+  }
+</style>

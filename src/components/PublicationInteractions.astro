@@ -1,0 +1,32 @@
+<script is:inline>
+  (function () {
+    if (window.__pubInteractionsBound) return;
+    window.__pubInteractionsBound = true;
+
+    document.addEventListener('click', function (e) {
+      const toggleBtn = e.target.closest('[data-toggle-panel]');
+      if (toggleBtn) {
+        const panelId = toggleBtn.getAttribute('data-toggle-panel');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        if (!panel) return;
+        const willOpen = panel.hidden;
+        panel.hidden = !willOpen;
+        toggleBtn.setAttribute('aria-expanded', String(willOpen));
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-copy-bibtex]');
+      if (copyBtn) {
+        const text = copyBtn.getAttribute('data-copy-bibtex') || '';
+        const copyLabel = copyBtn.getAttribute('data-copy-label') || 'Copy BibTeX';
+        const copiedLabel = copyBtn.getAttribute('data-copied-label') || 'Copied!';
+        navigator.clipboard.writeText(text).then(function () {
+          copyBtn.textContent = copiedLabel;
+          setTimeout(function () {
+            copyBtn.textContent = copyLabel;
+          }, 1600);
+        });
+      }
+    });
+  })();
+</script>
