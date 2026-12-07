@@ -2,8 +2,6 @@
 
 Personal homepage of **Zian Yuan** (`VIS HOME · For better.`), built with **Astro**, Vanilla CSS, KaTeX, and GitHub Actions.
 
-> **Legacy backup**: The previous Jekyll (`academicpages`) site is preserved on the `legacy-jekyll` branch.
-
 ## Features
 
 - **Warm Editorial Design + Dual-Pool Random Klee Wallpapers**: Warm Stone light theme & Warm Espresso dark theme with editorial Serif display headings, paired with separate HD WebP wallpaper pools for Desktop (`public/images/bg/desktop/`, 4 images) and Mobile (`public/images/bg/mobile/`, 4 images). Picks a fresh random image on each refresh without immediate repeats, includes a **Pure Mode** toggle switch and a **Shuffle** button, and hides automatically when exporting CV to PDF.
