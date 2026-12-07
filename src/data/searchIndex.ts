@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '../config/site';
 import { PUBLICATIONS } from './publications';
 import { READING_LIST, USES_TOOLBOX } from './garden';
 
@@ -13,7 +14,11 @@ export interface SearchEntry {
 
 export async function buildSearchIndex(): Promise<SearchEntry[]> {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
-  const essays = await getCollection('essays', ({ data }) => !data.draft);
+  const includeLife = SITE_CONFIG.modules.home.life;
+  const essays =
+    includeLife && SITE_CONFIG.modules.life.essays
+      ? await getCollection('essays', ({ data }) => !data.draft)
+      : [];
 
   return [
     ...posts.map((post) => ({
@@ -40,23 +45,27 @@ export async function buildSearchIndex(): Promise<SearchEntry[]> {
       tags: essay.data.tags,
       url: `/life/essays/${essay.id}/`,
     })),
-    ...READING_LIST.map((book) => ({
-      type: 'reading' as const,
-      title: book.title,
-      titleZh: book.title,
-      summary: `${book.author} — ${book.note.zh}`,
-      tags: [book.author, book.year],
-      url: '/life/#reading',
-    })),
-    ...USES_TOOLBOX.flatMap((cat) =>
-      cat.items.map((item) => ({
-        type: 'uses' as const,
-        title: item.name,
-        titleZh: item.name,
-        summary: item.detail.zh,
-        tags: item.tag ? [item.tag] : [],
-        url: '/life/#uses',
-      }))
-    ),
+    ...(includeLife && SITE_CONFIG.modules.life.reading
+      ? READING_LIST.map((book) => ({
+          type: 'reading' as const,
+          title: book.title,
+          titleZh: book.title,
+          summary: `${book.author} — ${book.note.zh}`,
+          tags: [book.author, book.year],
+          url: '/life/#reading',
+        }))
+      : []),
+    ...(includeLife && SITE_CONFIG.modules.life.uses
+      ? USES_TOOLBOX.flatMap((cat) =>
+          cat.items.map((item) => ({
+            type: 'uses' as const,
+            title: item.name,
+            titleZh: item.name,
+            summary: item.detail.zh,
+            tags: item.tag ? [item.tag] : [],
+            url: '/life/#uses',
+          }))
+        )
+      : []),
   ];
 }

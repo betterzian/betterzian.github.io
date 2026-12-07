@@ -35,8 +35,8 @@ export const UI_TEXT = {
     },
     publications: {
       title: 'Publications',
-      subtitle: 'Journal articles and preprints on cluster colocation, serverless computing, and privacy-aware workflow scheduling.',
-      mentorNote: 'Note: People marked with † are my mentors.',
+      subtitle: 'Journal articles and preprints on GUI agent privacy, cluster colocation, serverless computing, and privacy-aware workflow scheduling.',
+      mentorNote: 'Note: † denotes mentors; * denotes corresponding author.',
       scholarPrefix: 'Full citation profile on',
       filterAll: 'All',
       filterJournals: 'Journals',
@@ -172,8 +172,8 @@ export const UI_TEXT = {
     },
     publications: {
       title: '论文发表',
-      subtitle: '围绕异构集群混部调度、Serverless 计算与多隐私级工作流调度的期刊论文与预印本。',
-      mentorNote: '注：标有 † 的作者为我的指导老师。',
+      subtitle: '围绕云端 GUI Agent 隐私保护、异构集群混部调度、Serverless 计算与多隐私级工作流调度的期刊论文与预印本。',
+      mentorNote: '注：标有 † 的作者为指导老师，标有 * 的作者为通讯作者。',
       scholarPrefix: '完整引用与学术主页见',
       filterAll: '全部',
       filterJournals: '期刊论文',

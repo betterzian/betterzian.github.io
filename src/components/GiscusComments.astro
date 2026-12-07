@@ -4,15 +4,17 @@ import { UI_TEXT } from '../i18n/ui';
 
 interface Props {
   lang: Locale;
+  term?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, term } = Astro.props;
 const ui = UI_TEXT[lang].blog;
 const giscus = SITE_CONFIG.giscus;
 const isReady = giscus.enabled && Boolean(giscus.repoId) && Boolean(giscus.categoryId);
+const mapping = term ? 'specific' : giscus.mapping;
 ---
 
-<section class="comments-section no-print" aria-label={ui.commentsTitle}>
+<section class="card comments-section no-print" aria-label={ui.commentsTitle}>
   <h2 class="comments-heading">{ui.commentsTitle}</h2>
 
   {isReady ? (
@@ -22,7 +24,8 @@ const isReady = giscus.enabled && Boolean(giscus.repoId) && Boolean(giscus.categ
       data-repo-id={giscus.repoId}
       data-category={giscus.category}
       data-category-id={giscus.categoryId}
-      data-mapping={giscus.mapping}
+      data-mapping={mapping}
+      data-term={term || ''}
       data-lang={lang === 'zh' ? 'zh-CN' : 'en'}
     ></div>
   ) : (
@@ -51,12 +54,16 @@ const isReady = giscus.enabled && Boolean(giscus.repoId) && Boolean(giscus.categ
       script.setAttribute('data-category', container.dataset.category || 'Announcements');
       script.setAttribute('data-category-id', container.dataset.categoryId || '');
       script.setAttribute('data-mapping', container.dataset.mapping || 'pathname');
+      if (container.dataset.term) {
+        script.setAttribute('data-term', container.dataset.term);
+      }
       script.setAttribute('data-strict', '0');
       script.setAttribute('data-reactions-enabled', '1');
       script.setAttribute('data-emit-metadata', '0');
       script.setAttribute('data-input-position', 'top');
       script.setAttribute('data-theme', getGiscusTheme());
       script.setAttribute('data-lang', container.dataset.lang || 'en');
+      script.setAttribute('data-loading', 'lazy');
       container.appendChild(script);
 
       window.addEventListener('site-theme-change', function () {
@@ -73,14 +80,19 @@ const isReady = giscus.enabled && Boolean(giscus.repoId) && Boolean(giscus.categ
 
 <style>
   .comments-section {
-    margin-top: 3rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+    padding: 1.45rem 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .comments-section {
+      padding: 1.85rem 2.25rem;
+    }
   }
 
   .comments-heading {
-    font-size: 1.3rem;
-    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    margin: 0 0 1.15rem;
   }
 
   .comments-setup {

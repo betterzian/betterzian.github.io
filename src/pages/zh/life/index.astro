@@ -1,8 +1,23 @@
 ---
+import { SITE_CONFIG } from '../../../config/site';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import GardenView from '../../../components/views/GardenView.astro';
+
+const lifeEnabled = SITE_CONFIG.modules.home.life;
 ---
 
-<BaseLayout lang="zh" title="日常与分享">
-  <GardenView lang="zh" />
+<BaseLayout lang="zh" title="日常与分享" noindex={!lifeEnabled}>
+  {lifeEnabled ? (
+    <GardenView lang="zh" />
+  ) : (
+    <section class="container page-shell">
+      <div class="card" style="padding: 2.5rem 2rem; text-align: center; max-width: 560px; margin: 2rem auto;">
+        <h1 style="margin: 0 0 0.75rem;">日常栏目暂时关闭</h1>
+        <p style="margin: 0 0 1.5rem; color: var(--text-muted);">
+          日常板块目前暂未开放，欢迎先浏览论文发表、科研经历或技术博客。
+        </p>
+        <a href="/zh/" class="btn btn--primary">返回首页</a>
+      </div>
+    </section>
+  )}
 </BaseLayout>

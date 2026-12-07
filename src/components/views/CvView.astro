@@ -86,7 +86,7 @@ const { profile } = SITE_CONFIG;
               {pub.authors.map((a, idx) => (
                 <>
                   {idx > 0 && ', '}
-                  <span class:list={[{ 'cv-self': a.self }]}>{a.name}{a.mentor ? '†' : ''}</span>
+                  <span class:list={[{ 'cv-self': a.self }]}>{a.name}{a.mentor ? '†' : ''}{a.corresponding ? '*' : ''}</span>
                 </>
               ))}
             </div>

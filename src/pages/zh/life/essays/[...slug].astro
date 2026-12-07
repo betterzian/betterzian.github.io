@@ -1,9 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '../../../../config/site';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import EssayPostView from '../../../../components/views/EssayPostView.astro';
 
 export async function getStaticPaths() {
+  if (!SITE_CONFIG.modules.home.life || !SITE_CONFIG.modules.life.essays) {
+    return [];
+  }
   const essays = await getCollection('essays', ({ data }) => !data.draft);
   return essays.map((essay) => ({
     params: { slug: essay.id },

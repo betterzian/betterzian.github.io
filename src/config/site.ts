@@ -21,12 +21,12 @@ export const SITE_CONFIG = {
       zh: 'VIS HOME',
     },
     tagline: {
-      en: 'For better. · Systems Research, Notes & Life',
-      zh: 'For better. · 计算机系统研究、技术笔记与日常记录',
+      en: 'For better. · Systems Research & Technical Notes',
+      zh: 'For better. · 计算机系统研究与技术笔记',
     },
     description: {
       en: 'VIS HOME — Personal homepage of Zian Yuan, Computer Science researcher focusing on cluster colocation, serverless scheduling, and LLM serving systems.',
-      zh: 'VIS HOME — Zian Yuan 的个人主页，专注异构集群混部调度、Serverless 与大模型推理系统，记录论文发表、工程实践与日常随笔。',
+      zh: 'VIS HOME — Zian Yuan 的个人主页，专注异构集群混部调度、Serverless 与大模型推理系统，记录论文发表与工程实践。',
     },
   },
 
@@ -74,7 +74,7 @@ export const SITE_CONFIG = {
     },
     shortBio: {
       en: 'Exploring cluster colocation, Kubernetes scheduling, serverless function chains, and LLM serving systems.',
-      zh: '探索异构集群混部、Kubernetes 调度、Serverless 函数链与大模型推理服务，并记录科研之外的阅读、工具与日常。',
+      zh: '探索异构集群混部、Kubernetes 调度、Serverless 函数链与大模型推理服务系统。',
     },
     affiliation: {
       en: 'Southeast University, Nanjing, China',
@@ -85,7 +85,7 @@ export const SITE_CONFIG = {
       zh: '中国 · 南京',
     },
     avatar: '/images/profile.jpg',
-    email: 'zian-yuan@seu.edu.cn',
+    email: 'zian.yuan@outlook.com',
     supervisors: [
       {
         name: { en: 'Prof. Xiaoping Li', zh: '李小平教授' },
@@ -98,6 +98,7 @@ export const SITE_CONFIG = {
     ],
     researchInterests: {
       en: [
+        'GUI Agent Privacy & Security',
         'Cluster Colocation & Resource Scheduling',
         'Serverless & Cloud-Edge-End Computing',
         'LLM Inference & Diffusion Serving (MLSys)',
@@ -105,6 +106,7 @@ export const SITE_CONFIG = {
         'Distributed Algorithms & Game Theory',
       ],
       zh: [
+        'GUI Agent 隐私保护与安全中间件',
         '异构集群混部（Colocation）与资源调度',
         'Serverless 与云-边-端协同计算',
         '大模型推理与扩散模型服务系统（MLSys）',
@@ -138,7 +140,7 @@ export const SITE_CONFIG = {
       publications: true,
       experiences: true,
       blog: true,
-      life: true,
+      life: false,
     },
     life: {
       essays: true,
@@ -152,6 +154,15 @@ export const SITE_CONFIG = {
    * 首页动态时间线（Recent Updates / News）
    */
   news: [
+    {
+      date: '2026.10',
+      category: 'paper',
+      text: {
+        en: 'Released PrivacyGuard (arXiv:2610.16778) with open-source code for source-linked PII protection in cloud GUI agents.',
+        zh: '一作论文 PrivacyGuard（arXiv:2610.16778）上线并开源代码：面向云端 GUI Agent 的源关联 PII 脱敏与本地可解析引用中间件。',
+      },
+      link: '/publications/',
+    },
     {
       date: '2026.01',
       category: 'paper',
@@ -203,11 +214,11 @@ export const SITE_CONFIG = {
    * Giscus 评论配置（基于 GitHub Discussions）
    */
   giscus: {
-    enabled: false,
+    enabled: true,
     repo: 'betterzian/betterzian.github.io',
-    repoId: '',
+    repoId: 'R_kgDOM96mOg',
     category: 'Announcements',
-    categoryId: '',
+    categoryId: 'DIC_kwDOM96mOs4DM4AE',
     mapping: 'pathname',
   },
 } as const;

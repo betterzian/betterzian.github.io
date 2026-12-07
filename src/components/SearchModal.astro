@@ -1,5 +1,5 @@
 ---
-import type { Locale } from '../config/site';
+import { SITE_CONFIG, type Locale } from '../config/site';
 import { UI_TEXT } from '../i18n/ui';
 import { buildSearchIndex } from '../data/searchIndex';
 
@@ -11,6 +11,11 @@ const { lang } = Astro.props;
 const ui = UI_TEXT[lang];
 const searchItems = await buildSearchIndex();
 const serializedIndex = JSON.stringify(searchItems).replace(/</g, '\\u003c');
+const searchPlaceholder = SITE_CONFIG.modules.home.life
+  ? ui.search.placeholder
+  : lang === 'zh'
+    ? '搜索博客文章与学术论文…'
+    : 'Search blog posts & publications…';
 ---
 
 <div id="search-modal" class="search-modal no-print" hidden role="dialog" aria-modal="true" aria-label={ui.nav.search}>
@@ -25,7 +30,7 @@ const serializedIndex = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         id="global-search-input"
         type="search"
         autocomplete="off"
-        placeholder={ui.search.placeholder}
+        placeholder={searchPlaceholder}
       />
       <button type="button" class="btn btn--sm btn--ghost" data-close-search>{ui.nav.close}</button>
     </div>

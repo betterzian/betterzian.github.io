@@ -76,7 +76,7 @@ const readMin = estimateReadTime(post.body || '');
         </nav>
       )}
 
-      <GiscusComments lang={lang} />
+      <GiscusComments lang={lang} term={`blog/${post.id}`} />
     </article>
 
     <div class="desktop-toc-slot">

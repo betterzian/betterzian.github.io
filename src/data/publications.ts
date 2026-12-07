@@ -4,7 +4,7 @@ export interface Publication {
   id: string;
   citeKey: string;
   title: string;
-  authors: Array<{ name: string; self?: boolean; mentor?: boolean }>;
+  authors: Array<{ name: string; self?: boolean; mentor?: boolean; corresponding?: boolean }>;
   category: 'journals' | 'manuscripts' | 'conferences';
   year: number;
   date: string;
@@ -24,6 +24,40 @@ export interface Publication {
 
 export const PUBLICATIONS: Publication[] = [
   {
+    id: 'privacyguard-arxiv-2026',
+    citeKey: 'yuan2026privacyguard',
+    title: 'PrivacyGuard: Source-Linked Sanitization and Locally Resolvable PII References for Cloud GUI Agents',
+    authors: [
+      { name: 'Zian Yuan', self: true },
+      { name: 'Wei Li', corresponding: true },
+    ],
+    category: 'manuscripts',
+    year: 2026,
+    date: '2026-10',
+    venue: 'arXiv:2610.16778 [cs.CR] (Preprint), 2026',
+    venueShort: 'arXiv 2026',
+    doi: '10.48550/arXiv.2610.16778',
+    paperUrl: 'https://arxiv.org/abs/2610.16778',
+    codeUrl: 'https://github.com/betterzian/PrivacyGuard',
+    featured: true,
+    tags: ['GUI Agents', 'PII Privacy', 'Source-Linked Sanitization', 'Android'],
+    abstract:
+      'Cloud graphical user interface (GUI) agents send instructions and screenshots to remote planners, exposing personally identifiable information (PII). Existing placeholder defenses mask detected spans and reuse exact strings. Fragmented or changed forms can expose PII or break entity continuity across turns. PrivacyGuard addresses this private reference problem with source-linked sanitization (SAN) and a structured reference lifecycle (REF). SAN reconstructs fragmented or overlapping evidence and rewrites the complete source extent. REF links changed appearances to session entities and supports locally resolvable references without returning raw values to the upload path. In five-turn sessions scored against common gold, PrivacyGuard reduces audited source-value leakage by 33.55%–82.60% relative to the closest prior full-pipeline system in all four reader–language combinations. REF raises strict cross-form continuity from 0.04 under exact-value reuse to 0.81. In reference-required Android tasks, verified completion rises from 8/30 and 7/30 to 17/30 and 20/30. On AndroidLab, PrivacyGuard achieves the highest or tied-highest task-success point estimate among protection pipelines for all four planners. On PrivScreen, it reduces fixed-reader field exposure by 62.72%–62.84% relative to the same baseline. PrivacyGuard lowers upload exposure while preserving a locally resolvable task path.',
+    summaryZh:
+      '第一作者论文（arXiv:2610.16778，代码已开源）：面向云端 GUI Agent 交互中的个人隐私信息（PII）泄露问题，提出本地优先中间件 PrivacyGuard，融合源关联脱敏（SAN）与结构化引用生命周期（REF），在多轮会话中显著降低源值泄露（33.55%–82.60%），将跨形态实体连续性从 0.04 提升至 0.81，并在 AndroidLab、PrivScreen 与真机（Xiaomi 12S）上验证了任务可用性与低延迟端侧部署可行性。',
+    bibtex: `@misc{yuan2026privacyguard,
+  title={PrivacyGuard: Source-Linked Sanitization and Locally Resolvable PII References for Cloud GUI Agents},
+  author={Yuan, Zian and Li, Wei},
+  year={2026},
+  eprint={2610.16778},
+  archivePrefix={arXiv},
+  primaryClass={cs.CR},
+  doi={10.48550/arXiv.2610.16778},
+  url={https://arxiv.org/abs/2610.16778},
+  note={Code available at https://github.com/betterzian/PrivacyGuard}
+}`,
+  },
+  {
     id: 'drcsw-tsc-2026',
     citeKey: 'zhang2026drcsw',
     title: 'DRCSW: Serverless Resource Configuration for Workflows With Uncertainty Using Reinforcement Learning and Feedback Control',
@@ -40,8 +74,9 @@ export const PUBLICATIONS: Publication[] = [
     date: '2026-01',
     venue: 'IEEE Transactions on Services Computing (Early Access), 2026 (CCF-A)',
     venueShort: 'IEEE TSC 2026',
+    doi: '10.1109/TSC.2026.3746319',
     issn: '1939-1374',
-    paperUrl: 'https://www.researchgate.net/publication/416715635_DRCSW_Serverless_Resource_Configuration_for_Workflows_With_Uncertainty_Using_Reinforcement_Learning_and_Feedback_Control',
+    paperUrl: 'https://doi.org/10.1109/TSC.2026.3746319',
     featured: true,
     tags: ['Serverless', 'Reinforcement Learning', 'Feedback Control', 'SLO'],
     abstract:
@@ -54,6 +89,8 @@ export const PUBLICATIONS: Publication[] = [
   journal={IEEE Transactions on Services Computing},
   year={2026},
   issn={1939-1374},
+  doi={10.1109/TSC.2026.3746319},
+  url={https://doi.org/10.1109/TSC.2026.3746319},
   publisher={IEEE},
   note={Early Access}
 }`,

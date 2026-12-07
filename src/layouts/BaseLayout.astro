@@ -16,9 +16,10 @@ interface Props {
   description?: string;
   lang: Locale;
   canonicalPath?: string;
+  noindex?: boolean;
 }
 
-const { title, description, lang, canonicalPath } = Astro.props;
+const { title, description, lang, canonicalPath, noindex = false } = Astro.props;
 const siteBrand = t(SITE_CONFIG.brand.title, lang);
 const fullTitle = title ? `${title} · ${siteBrand}` : `${siteBrand} — ${t(SITE_CONFIG.profile.name, lang)}`;
 const metaDescription = description || t(SITE_CONFIG.brand.description, lang);
@@ -37,6 +38,7 @@ const serializedBgPools = JSON.stringify({
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={siteBrand} href="/rss.xml" />

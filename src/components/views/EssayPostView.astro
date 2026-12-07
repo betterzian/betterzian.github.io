@@ -43,7 +43,7 @@ const readMin = estimateReadTime(essay.body || '');
     </div>
   </article>
 
-  <GiscusComments lang={lang} />
+  <GiscusComments lang={lang} term={`life/essays/${essay.id}`} />
 </div>
 
 <style>

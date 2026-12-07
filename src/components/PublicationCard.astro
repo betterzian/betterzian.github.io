@@ -53,7 +53,7 @@ const ui = UI_TEXT[lang].publications;
       <>
         {idx > 0 && ', '}
         <span class:list={[{ 'author-self': author.self }]}>
-          {author.name}{author.mentor ? '†' : ''}
+          {author.name}{author.mentor ? '†' : ''}{author.corresponding ? '*' : ''}
         </span>
       </>
     ))}

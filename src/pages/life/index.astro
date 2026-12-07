@@ -1,8 +1,23 @@
 ---
+import { SITE_CONFIG } from '../../config/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GardenView from '../../components/views/GardenView.astro';
+
+const lifeEnabled = SITE_CONFIG.modules.home.life;
 ---
 
-<BaseLayout lang="en" title="Life & More">
-  <GardenView lang="en" />
+<BaseLayout lang="en" title="Life & More" noindex={!lifeEnabled}>
+  {lifeEnabled ? (
+    <GardenView lang="en" />
+  ) : (
+    <section class="container page-shell">
+      <div class="card" style="padding: 2.5rem 2rem; text-align: center; max-width: 560px; margin: 2rem auto;">
+        <h1 style="margin: 0 0 0.75rem;">Section Temporarily Closed</h1>
+        <p style="margin: 0 0 1.5rem; color: var(--text-muted);">
+          The Life &amp; More section is currently closed. Please explore publications, research experiences, or technical notes instead.
+        </p>
+        <a href="/" class="btn btn--primary">Back to Home</a>
+      </div>
+    </section>
+  )}
 </BaseLayout>

@@ -5,7 +5,10 @@ import { SITE_CONFIG } from '../config/site';
 
 export async function GET(context: APIContext) {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
-  const essays = await getCollection('essays', ({ data }) => !data.draft);
+  const essays =
+    SITE_CONFIG.modules.home.life && SITE_CONFIG.modules.life.essays
+      ? await getCollection('essays', ({ data }) => !data.draft)
+      : [];
 
   const combined = [
     ...posts.map((p) => ({
