@@ -81,6 +81,28 @@
   --shadow-md: 0 12px 32px -10px rgba(0, 0, 0, 0.48);
 }
 
+/* Mobile-tuned veil so vertical Klee wallpapers remain softly visible through frosted cards */
+@media (max-width: 767px) {
+  :root {
+    --surface-glass: rgba(252, 251, 248, 0.78);
+    --bg-veil: linear-gradient(
+      180deg,
+      rgba(245, 242, 236, 0.34) 0%,
+      rgba(245, 242, 236, 0.18) 60%,
+      rgba(245, 242, 236, 0.28) 100%
+    );
+  }
+
+  [data-theme="dark"] {
+    --surface-glass: rgba(31, 28, 25, 0.78);
+    --bg-veil: linear-gradient(
+      180deg,
+      rgba(22, 20, 18, 0.56) 0%,
+      rgba(22, 20, 18, 0.44) 100%
+    );
+  }
+}
+
 /* Shiki dual-theme sync */
 html[data-theme="dark"] .astro-code,
 html[data-theme="dark"] .astro-code span {

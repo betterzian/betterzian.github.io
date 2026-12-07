@@ -24,6 +24,10 @@ const fullTitle = title ? `${title} · ${siteBrand}` : `${siteBrand} — ${t(SIT
 const metaDescription = description || t(SITE_CONFIG.brand.description, lang);
 const canonicalUrl = new URL(canonicalPath || Astro.url.pathname, SITE_CONFIG.siteUrl).toString();
 const bgCfg = SITE_CONFIG.background;
+const serializedBgPools = JSON.stringify({
+  desktop: bgCfg.desktopPool,
+  mobile: bgCfg.mobilePool,
+});
 ---
 
 <!doctype html>
@@ -52,8 +56,8 @@ const bgCfg = SITE_CONFIG.background;
       rel="stylesheet"
     />
 
-    <!-- Anti-FOUC theme & background initialization -->
-    <script is:inline define:vars={{ defaultBgEnabled: bgCfg.enabled }}>
+    <!-- Anti-FOUC theme & pure-mode initialization -->
+    <script is:inline define:vars={{ defaultBgOn: bgCfg.enabled && !bgCfg.defaultPureMode }}>
       (function () {
         const storedTheme = localStorage.getItem('site-theme');
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -61,7 +65,7 @@ const bgCfg = SITE_CONFIG.background;
         document.documentElement.setAttribute('data-theme', theme);
 
         const storedBg = localStorage.getItem('site-bg');
-        const bgState = storedBg === 'on' || storedBg === 'off' ? storedBg : defaultBgEnabled ? 'on' : 'off';
+        const bgState = storedBg === 'on' || storedBg === 'off' ? storedBg : defaultBgOn ? 'on' : 'off';
         document.documentElement.setAttribute('data-bg', bgState);
       })();
     </script>
@@ -73,7 +77,7 @@ const bgCfg = SITE_CONFIG.background;
         aria-hidden="true"
         style={`--bg-opacity-light: ${bgCfg.opacityLight}; --bg-opacity-dark: ${bgCfg.opacityDark};`}
       >
-        <div class="site-bg__img" style={`background-image: url('${bgCfg.image}');`}></div>
+        <div class="site-bg__img" id="site-bg-img"></div>
         <div class="site-bg__veil"></div>
       </div>
     )}
@@ -85,7 +89,9 @@ const bgCfg = SITE_CONFIG.background;
     <Footer lang={lang} />
     <SearchModal lang={lang} />
 
-    <!-- Global Theme, Background Toggle & Code Copy Enhancer -->
+    <script type="application/json" id="site-bg-pools" set:html={serializedBgPools}></script>
+
+    <!-- Global Theme, Dual-Pool Random Wallpaper, Pure Mode & Code Copy -->
     <script is:inline>
       (function () {
         function setTheme(nextTheme) {
@@ -94,10 +100,94 @@ const bgCfg = SITE_CONFIG.background;
           window.dispatchEvent(new CustomEvent('site-theme-change', { detail: { theme: nextTheme } }));
         }
 
-        function setBg(nextBg) {
+        function syncBgButtons() {
+          const isPure = document.documentElement.getAttribute('data-bg') === 'off';
+          document.querySelectorAll('[data-bg-toggle]').forEach(function (btn) {
+            btn.setAttribute('aria-pressed', String(isPure));
+          });
+        }
+
+        function setBgMode(nextBg) {
           document.documentElement.setAttribute('data-bg', nextBg);
           localStorage.setItem('site-bg', nextBg);
+          syncBgButtons();
         }
+
+        // Dual-pool random wallpaper selector (Desktop >= 768px vs Mobile < 768px)
+        const bgEl = document.getElementById('site-bg-img');
+        const poolsNode = document.getElementById('site-bg-pools');
+        let pools = { desktop: [], mobile: [] };
+        try {
+          pools = poolsNode && poolsNode.textContent ? JSON.parse(poolsNode.textContent) : pools;
+        } catch {
+          pools = { desktop: [], mobile: [] };
+        }
+
+        const mobileMq = window.matchMedia('(max-width: 767px)');
+        let currentPoolKey = '';
+        let currentSrc = '';
+
+        function pickRandom(pool, poolKey) {
+          if (!pool || !pool.length) return null;
+          if (pool.length === 1) return pool[0];
+          const storageKey = 'vis-last-bg-' + poolKey;
+          const lastSrc = currentSrc || sessionStorage.getItem(storageKey) || '';
+          const candidates = pool.filter(function (item) {
+            return item.src !== lastSrc;
+          });
+          const pickFrom = candidates.length ? candidates : pool;
+          const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+          sessionStorage.setItem(storageKey, chosen.src);
+          return chosen;
+        }
+
+        function applyWallpaper(item, animate) {
+          if (!bgEl || !item) return;
+          currentSrc = item.src;
+
+          function paint() {
+            bgEl.style.backgroundImage = "url('" + item.src + "')";
+            bgEl.style.backgroundPosition = item.position || 'center center';
+            bgEl.setAttribute('data-bg-src', item.src);
+            bgEl.setAttribute('data-bg-pool', currentPoolKey);
+            if (animate) {
+              requestAnimationFrame(function () {
+                bgEl.classList.remove('is-fading');
+              });
+            }
+          }
+
+          if (animate) {
+            bgEl.classList.add('is-fading');
+            const preloader = new Image();
+            preloader.onload = paint;
+            preloader.onerror = paint;
+            preloader.src = item.src;
+          } else {
+            paint();
+          }
+        }
+
+        function loadPoolWallpaper(forceNext) {
+          const poolKey = mobileMq.matches ? 'mobile' : 'desktop';
+          if (!forceNext && poolKey === currentPoolKey && currentSrc) return;
+          currentPoolKey = poolKey;
+          const pool = pools[poolKey] || [];
+          const chosen = pickRandom(pool, poolKey);
+          applyWallpaper(chosen, Boolean(forceNext));
+        }
+
+        if (bgEl) {
+          loadPoolWallpaper(false);
+          if (mobileMq.addEventListener) {
+            mobileMq.addEventListener('change', function () {
+              currentSrc = '';
+              loadPoolWallpaper(true);
+            });
+          }
+        }
+
+        syncBgButtons();
 
         document.addEventListener('click', function (e) {
           const themeBtn = e.target.closest('[data-theme-toggle]');
@@ -110,7 +200,20 @@ const bgCfg = SITE_CONFIG.background;
           const bgBtn = e.target.closest('[data-bg-toggle]');
           if (bgBtn) {
             const currentBg = document.documentElement.getAttribute('data-bg') || 'on';
-            setBg(currentBg === 'on' ? 'off' : 'on');
+            setBgMode(currentBg === 'on' ? 'off' : 'on');
+            return;
+          }
+
+          const nextBtn = e.target.closest('[data-bg-next]');
+          if (nextBtn) {
+            if (document.documentElement.getAttribute('data-bg') === 'off') {
+              setBgMode('on');
+            }
+            nextBtn.classList.add('is-spinning');
+            setTimeout(function () {
+              nextBtn.classList.remove('is-spinning');
+            }, 420);
+            loadPoolWallpaper(true);
           }
         });
 

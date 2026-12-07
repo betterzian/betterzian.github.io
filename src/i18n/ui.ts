@@ -12,7 +12,10 @@ export const UI_TEXT = {
       search: 'Search',
       menu: 'Menu',
       close: 'Close',
-      toggleBg: 'Toggle background illustration',
+      pureMode: 'Pure',
+      pureModeFull: 'Pure Mode (No Background)',
+      shuffleBg: 'Next wallpaper',
+      toggleBg: 'Toggle pure homepage mode',
     },
     home: {
       recentUpdates: 'Recent Updates',
@@ -146,7 +149,10 @@ export const UI_TEXT = {
       search: '搜索',
       menu: '菜单',
       close: '关闭',
-      toggleBg: '切换插画背景 / 纯净背景',
+      pureMode: '纯净',
+      pureModeFull: '纯净主页模式',
+      shuffleBg: '换一张背景',
+      toggleBg: '切换纯净主页 / 插画背景',
     },
     home: {
       recentUpdates: '近期动态',

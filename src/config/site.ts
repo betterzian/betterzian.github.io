@@ -31,16 +31,28 @@ export const SITE_CONFIG = {
   },
 
   /**
-   * 网页背景图配置（支持桌面端与手机端自适应）
-   * - 默认使用 public/images/bg-klee.jpg（可莉主题暖光插画）
-   * - 如想换成你自己的可莉壁纸，直接替换 public/images/bg-klee.jpg 即可
-   * - 访客也可以在顶部栏一键切换「插画背景 / 纯净素底」
+   * 双端随机背景图池配置（桌面端 & 手机端独立池）
+   * - 每次刷新主页自动从当前设备对应的池中随机抽取一张（避免连续重复）
+   * - 顶栏与手机抽屉提供「纯净主页」一键开关及「换一张」快捷按钮
+   * - 如需增删背景图，直接放入 public/images/bg/desktop/ 或 mobile/ 并在下方数组登记即可
    */
   background: {
     enabled: true,
-    image: '/images/bg-klee.jpg',
+    defaultPureMode: false,
     opacityLight: 0.52,
     opacityDark: 0.32,
+    desktopPool: [
+      { src: '/images/bg/desktop/klee-drawing.webp', position: 'center center', label: 'D1 · 暖阳画画可莉' },
+      { src: '/images/bg/desktop/klee-petals.webp', position: 'right center', label: 'D2 · 暮色花瓣可莉' },
+      { src: '/images/bg/desktop/klee-lakeside.webp', position: 'right center', label: 'D4 · 蒙德湖畔可莉' },
+      { src: '/images/bg/desktop/klee-library.webp', position: 'right center', label: 'D5 · 午后书房可莉' },
+    ],
+    mobilePool: [
+      { src: '/images/bg/mobile/klee-ribbon.webp', position: 'center 18%', label: 'M1 · 暖金丝带可莉' },
+      { src: '/images/bg/mobile/klee-sky.webp', position: 'center 20%', label: 'M2 · 晴空嘟嘟可可莉' },
+      { src: '/images/bg/mobile/klee-petals.webp', position: 'center 20%', label: 'M3 · 暮色花瓣可莉' },
+      { src: '/images/bg/mobile/klee-meadow.webp', position: 'center bottom', label: 'M5 · 蒲公英草地可莉' },
+    ],
   },
 
   /**

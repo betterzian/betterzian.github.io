@@ -53,7 +53,7 @@ function isActive(href: string): boolean {
       ))}
     </nav>
 
-    <!-- Actions (Search, Wallpaper Toggle, Locale, Theme, Mobile Menu) -->
+    <!-- Actions (Search, Pure Mode Switch, Shuffle Wallpaper, Locale, Theme, Mobile Menu) -->
     <div class="header-actions">
       <button
         type="button"
@@ -70,19 +70,38 @@ function isActive(href: string): boolean {
       </button>
 
       {SITE_CONFIG.background.enabled && (
-        <button
-          type="button"
-          class="icon-pill bg-btn"
-          data-bg-toggle
-          aria-label={ui.nav.toggleBg}
-          title={ui.nav.toggleBg}
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
-            <circle cx="9" cy="9" r="2"></circle>
-            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
-          </svg>
-        </button>
+        <>
+          <button
+            type="button"
+            class="icon-pill pure-btn"
+            data-bg-toggle
+            aria-pressed="false"
+            aria-label={ui.nav.pureModeFull}
+            title={ui.nav.toggleBg}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 0 9 9"></path>
+              <path d="M19 3v4"></path>
+              <path d="M21 5h-4"></path>
+            </svg>
+            <span class="pure-label">{ui.nav.pureMode}</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-pill shuffle-btn"
+            data-bg-next
+            aria-label={ui.nav.shuffleBg}
+            title={ui.nav.shuffleBg}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+          </button>
+        </>
       )}
 
       <a
@@ -141,6 +160,17 @@ function isActive(href: string): boolean {
           <span class="mobile-nav-arrow" aria-hidden="true">→</span>
         </a>
       ))}
+
+      {SITE_CONFIG.background.enabled && (
+        <div class="mobile-bg-controls">
+          <button type="button" class="btn btn--sm mobile-bg-btn pure-drawer-btn" data-bg-toggle aria-pressed="false">
+            {ui.nav.pureModeFull}
+          </button>
+          <button type="button" class="btn btn--sm mobile-bg-btn shuffle-drawer-btn" data-bg-next>
+            ↻ {ui.nav.shuffleBg}
+          </button>
+        </div>
+      )}
     </nav>
   </div>
 </header>
@@ -192,7 +222,7 @@ function isActive(href: string): boolean {
 
   @media (min-width: 640px) {
     .header-inner {
-      gap: 1rem;
+      gap: 0.85rem;
     }
   }
 
@@ -227,33 +257,33 @@ function isActive(href: string): boolean {
   .brand-name {
     font-family: var(--font-serif);
     font-weight: 600;
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     letter-spacing: 0.01em;
     white-space: nowrap;
   }
 
   @media (min-width: 520px) {
     .brand-name {
-      font-size: 1.06rem;
+      font-size: 1.05rem;
     }
   }
 
   .desktop-nav {
     display: none;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.18rem;
   }
 
-  @media (min-width: 860px) {
+  @media (min-width: 920px) {
     .desktop-nav {
       display: flex;
     }
   }
 
   .nav-link {
-    padding: 0.4rem 0.82rem;
+    padding: 0.38rem 0.76rem;
     border-radius: var(--radius-pill);
-    font-size: 0.88rem;
+    font-size: 0.87rem;
     font-weight: 500;
     color: var(--text-muted);
     white-space: nowrap;
@@ -280,7 +310,7 @@ function isActive(href: string): boolean {
 
   @media (min-width: 480px) {
     .header-actions {
-      gap: 0.42rem;
+      gap: 0.4rem;
     }
   }
 
@@ -300,14 +330,15 @@ function isActive(href: string): boolean {
     font-weight: 500;
     cursor: pointer;
     transition: all var(--transition);
+    white-space: nowrap;
   }
 
   @media (min-width: 480px) {
     .icon-pill {
-      min-width: 36px;
-      height: 36px;
-      padding: 0 0.6rem;
-      font-size: 0.82rem;
+      min-width: 35px;
+      height: 35px;
+      padding: 0 0.58rem;
+      font-size: 0.81rem;
     }
   }
 
@@ -317,14 +348,51 @@ function isActive(href: string): boolean {
     background: var(--surface-soft);
   }
 
-  /* Highlight bg-btn softly when illustration background is active */
-  :global(html[data-bg="on"]) .bg-btn {
-    color: var(--accent);
-    border-color: var(--border-strong);
+  /* Pure mode toggle pill styling */
+  .pure-label {
+    display: none;
   }
 
-  :global(html[data-bg="off"]) .bg-btn {
-    opacity: 0.65;
+  @media (min-width: 640px) {
+    .pure-label {
+      display: inline;
+    }
+  }
+
+  :global(html[data-bg="off"]) .pure-btn,
+  :global(html[data-bg="off"]) .pure-drawer-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  /* Shuffle wallpaper button: visible on >= 640px when wallpaper is ON (on < 640px lives cleanly inside mobile drawer) */
+  .shuffle-btn {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .shuffle-btn {
+      display: inline-flex;
+    }
+  }
+
+  :global(html[data-bg="off"]) .shuffle-btn,
+  :global(html[data-bg="off"]) .shuffle-drawer-btn {
+    display: none;
+  }
+
+  .shuffle-btn.is-spinning svg {
+    animation: bg-spin 400ms ease;
+  }
+
+  @keyframes bg-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(180deg);
+    }
   }
 
   .search-kbd {
@@ -363,7 +431,7 @@ function isActive(href: string): boolean {
     display: block;
   }
 
-  @media (min-width: 860px) {
+  @media (min-width: 920px) {
     .mobile-menu-btn {
       display: none;
     }
@@ -403,5 +471,18 @@ function isActive(href: string): boolean {
   .mobile-nav-arrow {
     color: var(--text-muted);
     font-size: 0.88rem;
+  }
+
+  .mobile-bg-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.55rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-bg-btn {
+    flex: 1 1 auto;
   }
 </style>

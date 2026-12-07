@@ -195,21 +195,19 @@ select {
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: 78% 20%;
+  background-position: center center;
   background-repeat: no-repeat;
-  opacity: var(--bg-opacity-light, 0.5);
+  opacity: var(--bg-opacity-light, 0.52);
   transform: scale(1.01);
-  transition: opacity 280ms ease;
+  transition: opacity 360ms ease;
 }
 
-@media (min-width: 960px) {
-  .site-bg__img {
-    background-position: right center;
-  }
+.site-bg__img.is-fading {
+  opacity: 0 !important;
 }
 
 html[data-theme="dark"] .site-bg__img {
-  opacity: var(--bg-opacity-dark, 0.3);
+  opacity: var(--bg-opacity-dark, 0.32);
   filter: brightness(0.86) saturate(0.92);
 }
 
