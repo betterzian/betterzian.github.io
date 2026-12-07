@@ -18,7 +18,7 @@ export async function GET(context: APIContext) {
       title: e.data.title,
       pubDate: e.data.date,
       description: e.data.description,
-      link: `/garden/essays/${e.id}/`,
+      link: `/life/essays/${e.id}/`,
     })),
   ].sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
 

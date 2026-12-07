@@ -1,15 +1,16 @@
 :root {
-  /* Warm Stone Light Palette (Style D - Editorial Warm Digital Garden) */
+  /* Warm Stone Light Palette */
   --bg: #f5f2ec;
   --surface: #fcfbf8;
-  --surface-soft: #efebe2;
-  --surface-hover: #e9e3d7;
-  --border: #e4ddd0;
-  --border-strong: #d3c9b8;
+  --surface-glass: rgba(252, 251, 248, 0.84);
+  --surface-soft: rgba(239, 235, 226, 0.86);
+  --surface-hover: rgba(233, 227, 215, 0.94);
+  --border: rgba(214, 203, 186, 0.78);
+  --border-strong: #cfc3af;
 
   --text: #231f1b;
-  --text-secondary: #4a433c;
-  --text-muted: #6e665d;
+  --text-secondary: #433c35;
+  --text-muted: #675f56;
 
   --accent: #b45334;
   --accent-hover: #994328;
@@ -20,9 +21,15 @@
   --sage-soft: #e6efe9;
 
   --code-bg: #f2eee6;
-  --header-bg: rgba(245, 242, 236, 0.86);
-  --shadow-sm: 0 1px 2px rgba(35, 31, 27, 0.04), 0 4px 12px rgba(35, 31, 27, 0.03);
-  --shadow-md: 0 6px 24px -8px rgba(35, 31, 27, 0.1), 0 1px 3px rgba(35, 31, 27, 0.05);
+  --header-bg: rgba(250, 247, 242, 0.84);
+  --bg-veil: linear-gradient(
+    105deg,
+    rgba(245, 242, 236, 0.72) 0%,
+    rgba(245, 242, 236, 0.42) 52%,
+    rgba(245, 242, 236, 0.14) 100%
+  );
+  --shadow-sm: 0 1px 2px rgba(35, 31, 27, 0.05), 0 6px 18px rgba(35, 31, 27, 0.04);
+  --shadow-md: 0 10px 28px -8px rgba(35, 31, 27, 0.12), 0 2px 6px rgba(35, 31, 27, 0.05);
 
   /* Typography */
   --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
@@ -41,17 +48,18 @@
 }
 
 [data-theme="dark"] {
-  /* Warm Espresso Dark Palette (Zero purple, zero neon) */
+  /* Warm Espresso Dark Palette */
   --bg: #161412;
   --surface: #1f1c19;
-  --surface-soft: #282420;
-  --surface-hover: #302b26;
-  --border: #332d27;
-  --border-strong: #463e36;
+  --surface-glass: rgba(31, 28, 25, 0.84);
+  --surface-soft: rgba(42, 38, 34, 0.88);
+  --surface-hover: rgba(50, 45, 40, 0.94);
+  --border: rgba(62, 55, 48, 0.88);
+  --border-strong: #52483f;
 
   --text: #ece7df;
-  --text-secondary: #cdc4b8;
-  --text-muted: #9e9589;
+  --text-secondary: #d2c9bd;
+  --text-muted: #a39a8e;
 
   --accent: #da7b58;
   --accent-hover: #e58e6d;
@@ -62,9 +70,15 @@
   --sage-soft: #1e2d25;
 
   --code-bg: #1b1815;
-  --header-bg: rgba(22, 20, 18, 0.86);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24), 0 4px 12px rgba(0, 0, 0, 0.16);
-  --shadow-md: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
+  --header-bg: rgba(24, 21, 19, 0.84);
+  --bg-veil: linear-gradient(
+    105deg,
+    rgba(22, 20, 18, 0.88) 0%,
+    rgba(22, 20, 18, 0.7) 55%,
+    rgba(22, 20, 18, 0.5) 100%
+  );
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 18px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 12px 32px -10px rgba(0, 0, 0, 0.48);
 }
 
 /* Shiki dual-theme sync */

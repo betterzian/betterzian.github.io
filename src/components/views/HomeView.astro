@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { SITE_CONFIG, getEnabledGardenModules, type Locale } from '../../config/site';
+import { SITE_CONFIG, getEnabledLifeModules, type Locale } from '../../config/site';
 import { UI_TEXT, localePath, t, formatDate, estimateReadTime } from '../../i18n/ui';
 import { PUBLICATIONS } from '../../data/publications';
 import { EXPERIENCES } from '../../data/experiences';
@@ -26,8 +26,8 @@ const allEssays = (await getCollection('essays', ({ data }) => !data.draft)).sor
 );
 
 const selectedPubs = PUBLICATIONS.filter((p) => p.featured).slice(0, 3);
-const enabledGarden = getEnabledGardenModules();
-const showGarden = modules.home.garden && enabledGarden.length > 0;
+const enabledLife = getEnabledLifeModules();
+const showLife = modules.home.life && enabledLife.length > 0;
 ---
 
 <div class="container page-shell stack-lg">
@@ -172,29 +172,29 @@ const showGarden = modules.home.garden && enabledGarden.length > 0;
     </section>
   )}
 
-  <!-- Adaptive Personal Digital Garden Showcase -->
-  {showGarden && (
-    <section aria-labelledby="home-garden-heading">
+  <!-- Adaptive Personal Life & More Showcase -->
+  {showLife && (
+    <section aria-labelledby="home-life-heading">
       <div class="section-head">
         <div>
-          <h2 id="home-garden-heading">{ui.home.gardenTitle}</h2>
-          <p class="garden-home-sub">{ui.home.gardenSubtitle}</p>
+          <h2 id="home-life-heading">{ui.home.lifeTitle}</h2>
+          <p class="garden-home-sub">{ui.home.lifeSubtitle}</p>
         </div>
-        <a href={localePath('/garden/', lang)} class="section-head__link">
-          {ui.home.visitGarden} →
+        <a href={localePath('/life/', lang)} class="section-head__link">
+          {ui.home.visitLife} →
         </a>
       </div>
 
-      <div class="adaptive-grid" data-count={String(enabledGarden.length)}>
-        {modules.garden.essays && (
+      <div class="adaptive-grid" data-count={String(enabledLife.length)}>
+        {modules.life.essays && (
           <div class="card adaptive-item">
             <div class="mini-mod-head">
-              <h3>{ui.garden.modules.essays.title}</h3>
-              <span class="pill pill--accent">{ui.garden.modules.essays.short}</span>
+              <h3>{ui.life.modules.essays.title}</h3>
+              <span class="pill pill--accent">{ui.life.modules.essays.short}</span>
             </div>
             <div class="module-items-grid stack-sm">
               {allEssays.slice(0, 2).map((essay) => (
-                <a href={localePath(`/garden/essays/${essay.id}/`, lang)} class="card-soft garden-row">
+                <a href={localePath(`/life/essays/${essay.id}/`, lang)} class="card-soft garden-row">
                   <div class="garden-row__title">
                     {lang === 'en' && essay.data.titleEn ? essay.data.titleEn : essay.data.title}
                   </div>
@@ -207,15 +207,15 @@ const showGarden = modules.home.garden && enabledGarden.length > 0;
           </div>
         )}
 
-        {modules.garden.reading && (
+        {modules.life.reading && (
           <div class="card adaptive-item">
             <div class="mini-mod-head">
-              <h3>{ui.garden.modules.reading.title}</h3>
-              <span class="pill pill--sage">{ui.garden.modules.reading.short}</span>
+              <h3>{ui.life.modules.reading.title}</h3>
+              <span class="pill pill--sage">{ui.life.modules.reading.short}</span>
             </div>
             <div class="module-items-grid stack-sm">
               {READING_LIST.slice(0, 2).map((book) => (
-                <a href={localePath('/garden/#reading', lang)} class="card-soft garden-row">
+                <a href={localePath('/life/#reading', lang)} class="card-soft garden-row">
                   <div class="garden-row__title">{book.title}</div>
                   <p class="garden-row__sub">{book.author} · {t(book.note, lang)}</p>
                 </a>
@@ -224,15 +224,15 @@ const showGarden = modules.home.garden && enabledGarden.length > 0;
           </div>
         )}
 
-        {modules.garden.uses && (
+        {modules.life.uses && (
           <div class="card adaptive-item">
             <div class="mini-mod-head">
-              <h3>{ui.garden.modules.uses.title}</h3>
-              <span class="pill">{ui.garden.modules.uses.short}</span>
+              <h3>{ui.life.modules.uses.title}</h3>
+              <span class="pill">{ui.life.modules.uses.short}</span>
             </div>
             <div class="module-items-grid stack-sm">
               {USES_TOOLBOX.slice(0, 2).map((cat) => (
-                <a href={localePath('/garden/#uses', lang)} class="card-soft garden-row">
+                <a href={localePath('/life/#uses', lang)} class="card-soft garden-row">
                   <div class="garden-row__title">{t(cat.title, lang)}</div>
                   <p class="garden-row__sub">{cat.items.map((i) => i.name).join(' · ')}</p>
                 </a>
@@ -241,15 +241,15 @@ const showGarden = modules.home.garden && enabledGarden.length > 0;
           </div>
         )}
 
-        {modules.garden.gallery && (
+        {modules.life.gallery && (
           <div class="card adaptive-item">
             <div class="mini-mod-head">
-              <h3>{ui.garden.modules.gallery.title}</h3>
-              <span class="pill pill--sage">{ui.garden.modules.gallery.short}</span>
+              <h3>{ui.life.modules.gallery.title}</h3>
+              <span class="pill pill--sage">{ui.life.modules.gallery.short}</span>
             </div>
             <div class="home-gallery-strip module-items-grid--gallery">
               {GALLERY_PHOTOS.slice(0, 3).map((photo) => (
-                <a href={localePath('/garden/#gallery', lang)} class="home-thumb">
+                <a href={localePath('/life/#gallery', lang)} class="home-thumb">
                   <img src={photo.src} alt={t(photo.title, lang)} loading="lazy" />
                   <span>{t(photo.title, lang)}</span>
                 </a>

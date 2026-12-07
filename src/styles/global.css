@@ -20,7 +20,9 @@ body {
   font-size: 15.5px;
   line-height: 1.72;
   color: var(--text);
-  background: var(--bg);
+  background: transparent;
+  position: relative;
+  isolation: isolate;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -28,6 +30,13 @@ body {
 
 main {
   flex: 1 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+footer.site-footer {
+  position: relative;
+  z-index: 1;
 }
 
 h1,
@@ -172,14 +181,65 @@ select {
   text-underline-offset: 4px;
 }
 
-/* Warm editorial cards */
+/* Fixed Optional Illustration Backdrop (Klee warm wallpaper) */
+.site-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 280ms ease;
+}
+
+.site-bg__img {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 78% 20%;
+  background-repeat: no-repeat;
+  opacity: var(--bg-opacity-light, 0.5);
+  transform: scale(1.01);
+  transition: opacity 280ms ease;
+}
+
+@media (min-width: 960px) {
+  .site-bg__img {
+    background-position: right center;
+  }
+}
+
+html[data-theme="dark"] .site-bg__img {
+  opacity: var(--bg-opacity-dark, 0.3);
+  filter: brightness(0.86) saturate(0.92);
+}
+
+.site-bg__veil {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-veil);
+}
+
+html[data-bg="off"] .site-bg {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Warm editorial cards (frosted glass over wallpaper, solid when wallpaper off) */
 .card {
-  background: var(--surface);
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 1.35rem;
   box-shadow: var(--shadow-sm);
-  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+
+html[data-bg="off"] .card {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 @media (min-width: 768px) {

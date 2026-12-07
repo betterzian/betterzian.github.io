@@ -3,6 +3,20 @@
     if (window.__pubInteractionsBound) return;
     window.__pubInteractionsBound = true;
 
+    function triggerDownload(filename, text) {
+      const blob = new Blob([text], { type: 'application/x-bibtex;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 500);
+    }
+
     document.addEventListener('click', function (e) {
       const toggleBtn = e.target.closest('[data-toggle-panel]');
       if (toggleBtn) {
@@ -26,6 +40,14 @@
             copyBtn.textContent = copyLabel;
           }, 1600);
         });
+        return;
+      }
+
+      const dlBtn = e.target.closest('[data-download-bibtex]');
+      if (dlBtn) {
+        const text = dlBtn.getAttribute('data-download-bibtex') || '';
+        const fname = dlBtn.getAttribute('data-download-filename') || 'citation.bib';
+        triggerDownload(fname, text);
       }
     });
   })();

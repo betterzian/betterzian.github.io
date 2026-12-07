@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { SITE_CONFIG, getEnabledGardenModules, type Locale, type GardenModuleKey } from '../../config/site';
+import { SITE_CONFIG, getEnabledLifeModules, type Locale, type LifeModuleKey } from '../../config/site';
 import { UI_TEXT, localePath, t, formatDate } from '../../i18n/ui';
 import { READING_LIST, USES_TOOLBOX, GALLERY_PHOTOS } from '../../data/garden';
 
@@ -9,15 +9,15 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const ui = UI_TEXT[lang].garden;
-const defaultModules = SITE_CONFIG.modules.garden;
-const enabledModules = getEnabledGardenModules();
+const ui = UI_TEXT[lang].life;
+const defaultModules = SITE_CONFIG.modules.life;
+const enabledModules = getEnabledLifeModules();
 
 const essays = (await getCollection('essays', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
 
-const moduleOrder: GardenModuleKey[] = ['essays', 'reading', 'uses', 'gallery'];
+const moduleOrder: LifeModuleKey[] = ['essays', 'reading', 'uses', 'gallery'];
 
 const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string; zh: string }> = {
   reading: { en: 'Reading', zh: '在读' },
@@ -29,7 +29,7 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
 <div class="container page-shell">
   <header class="page-header garden-header">
     <div>
-      <span class="page-header__eyebrow">{lang === 'zh' ? '个人自留地' : 'Personal Space'}</span>
+      <span class="page-header__eyebrow">{lang === 'zh' ? '日常板块' : 'Life & More'}</span>
       <h1>{ui.title}</h1>
       <p class="page-header__subtitle">{ui.subtitle}</p>
     </div>
@@ -55,7 +55,7 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
       </button>
     </div>
 
-    <!-- Collapsible Adaptive Layout Customizer (Test 1/2/3/4 modules live + Copy site.ts config) -->
+    <!-- Collapsible Adaptive Layout Customizer -->
     <div id="layout-customizer" class="customizer-panel" hidden>
       <p class="customizer-hint">{ui.customizeHint}</p>
 
@@ -90,7 +90,7 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
 
   <!-- Adaptive 0 / 1 / 2 / 3 / 4 Module Grid -->
   <div id="garden-adaptive-grid" class="adaptive-grid" data-count={String(enabledModules.length)}>
-    <!-- Module 1: Essays & Life -->
+    <!-- Module 1: Essays -->
     <section id="essays" class="card adaptive-item" data-garden-module="essays" hidden={!defaultModules.essays}>
       <div class="mod-head">
         <div>
@@ -102,7 +102,7 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
 
       <div class="module-items-grid stack-sm">
         {essays.map((essay) => (
-          <a href={localePath(`/garden/essays/${essay.id}/`, lang)} class="card-soft essay-card">
+          <a href={localePath(`/life/essays/${essay.id}/`, lang)} class="card-soft essay-card">
             <div class="essay-card__top">
               {essay.data.mood && <span class="pill pill--sage">{essay.data.mood}</span>}
               <span class="mono text-muted essay-card__date">{formatDate(essay.data.date, lang)}</span>
@@ -119,7 +119,7 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
       </div>
     </section>
 
-    <!-- Module 2: Reading List -->
+    <!-- Module 2: Reading -->
     <section id="reading" class="card adaptive-item" data-garden-module="reading" hidden={!defaultModules.reading}>
       <div class="mod-head">
         <div>
@@ -144,7 +144,7 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
       </div>
     </section>
 
-    <!-- Module 3: Uses / Toolbox -->
+    <!-- Module 3: Toolbox -->
     <section id="uses" class="card adaptive-item" data-garden-module="uses" hidden={!defaultModules.uses}>
       <div class="mod-head">
         <div>
@@ -174,7 +174,7 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
       </div>
     </section>
 
-    <!-- Module 4: Visual Moments Gallery -->
+    <!-- Module 4: Gallery -->
     <section id="gallery" class="card adaptive-item" data-garden-module="gallery" hidden={!defaultModules.gallery}>
       <div class="mod-head">
         <div>
@@ -205,8 +205,8 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
 
   <p id="garden-empty-notice" class="empty-msg" hidden>
     {lang === 'zh'
-      ? '当前已隐藏全部生活花园模块，可在上方“模块布局预案切换”中重新勾选。'
-      : 'All garden modules are hidden in this preview. Re-enable any module in the customizer above.'}
+      ? '当前已隐藏全部日常模块，可在上方“模块布局预案切换”中重新勾选。'
+      : 'All modules are hidden in this preview. Re-enable any module in the customizer above.'}
   </p>
 </div>
 
@@ -261,7 +261,6 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
 
       grid.setAttribute('data-count', String(visibleCount));
 
-      // Keep quick filter chips synced with enabled modules
       focusBtns.forEach(function (btn) {
         const key = btn.dataset.gardenFocus;
         if (key !== 'all') {
@@ -319,7 +318,7 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         const snippet = [
-          'garden: {',
+          'life: {',
           '  essays: ' + Boolean(state.enabled.essays) + ',',
           '  reading: ' + Boolean(state.enabled.reading) + ',',
           '  uses: ' + Boolean(state.enabled.uses) + ',',
@@ -352,7 +351,9 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
   .customizer-panel {
     margin-top: 1rem;
     padding: 1.05rem 1.2rem;
-    background: var(--surface);
+    background: var(--surface-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
@@ -430,7 +431,6 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
     color: var(--text-muted);
   }
 
-  /* Essays */
   .essay-card {
     display: flex;
     flex-direction: column;
@@ -472,7 +472,6 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
     margin-top: 0.15rem;
   }
 
-  /* Reading */
   .reading-top {
     display: flex;
     align-items: center;
@@ -498,7 +497,6 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
     color: var(--text-secondary);
   }
 
-  /* Uses */
   .uses-group__title {
     margin: 0 0 0.6rem;
     font-size: 0.98rem;
@@ -528,7 +526,6 @@ const statusLabels: Record<'reading' | 'finished' | 'recommended', { en: string;
     color: var(--text-muted);
   }
 
-  /* Gallery */
   .gallery-grid {
     display: grid;
     gap: 0.9rem;

@@ -1,32 +1,27 @@
-# betterzian.github.io
+# VIS HOME — betterzian.github.io
 
-Personal homepage & digital garden of **Zian Yuan**, built with **Astro**, Vanilla CSS, KaTeX, and GitHub Actions.
+Personal homepage of **Zian Yuan** (`VIS HOME · For better.`), built with **Astro**, Vanilla CSS, KaTeX, and GitHub Actions.
 
-> **Legacy backup**: The previous Jekyll (`academicpages`) site is safely preserved on the `legacy-jekyll` branch.
+> **Legacy backup**: The previous Jekyll (`academicpages`) site is preserved on the `legacy-jekyll` branch.
 
 ## Features
 
-- **Warm Digital Garden Aesthetic**: Warm Stone light theme + Warm Espresso dark theme (auto-detects system preference, zero-flash toggle) with editorial Serif display headings (`Newsreader` / `Noto Serif SC`).
-- **Full Bilingual Support (EN / 中文)**: Seamless page-level switching (`/` ↔ `/zh/`).
-- **Desktop & Mobile Adaptive**: Sticky glass header, clean mobile top slide-down drawer menu, responsive tables/code/LaTeX equations.
-- **Modular Display Presets**: Toggle any homepage or Digital Garden module (`essays`, `reading`, `uses`, `gallery`) in `src/config/site.ts` — layouts automatically adapt for 0, 1 (full-width feature), 2 (side-by-side), 3 (balanced trio), or 4 (2×2 grid) modules. You can also test combinations live on `/garden/` and copy the snippet directly.
-- **Research & Writing Toolkit**:
-  - Filterable Publications with expandable abstracts & one-click BibTeX copy
-  - Global `⌘K` search across blog posts, papers, essays, reading list, and tools
-  - Compile-time KaTeX math rendering, Shiki light/dark syntax highlighting with copy buttons, sticky desktop TOC & mobile collapsible TOC
-  - Online CV with print-to-PDF layout (or static `public/cv.pdf` download)
-  - Giscus comments (GitHub Discussions) with live theme & language sync
+- **Warm Editorial Design + Klee Background**: Warm Stone light theme & Warm Espresso dark theme with editorial Serif display headings, paired with a translucent Klee-themed sunlit backdrop (`public/images/bg-klee.jpg`) and a 1-click header toggle between wallpaper mode and clean solid mode (automatically hidden when exporting CV to PDF).
+- **Full Bilingual Support (EN / 中文)**: Mirrored routes (`/` ↔ `/zh/`) for Home, Publications, Experiences, Blog, Life & More, and CV.
+- **Complete Academic Publications & BibTeX**: All 5 publications updated with verified venues, DOIs, ISSNs, expandable abstracts, one-click BibTeX copy, per-paper `.bib` download, and one-click Export All `.bib`.
+- **Modular Adaptive Layouts**: Toggle any section or Life sub-module (`essays`, `reading`, `uses`, `gallery`) in `src/config/site.ts` — layouts adapt automatically for 0, 1 (full-width), 2 (side-by-side), 3 (balanced trio), or 4 (2×2 grid) modules.
+- **Technical Reading Experience**: Global `⌘K` search, compile-time KaTeX math, Shiki light/dark code blocks with copy buttons, sticky desktop TOC & mobile collapsible TOC, Giscus comments.
 
 ## Quick Customization Guide
 
-1. **Profile, Chinese Name, News, CV PDF, Module Switches, Giscus**: Edit `src/config/site.ts`.
-2. **Publications**: Edit `src/data/publications.ts`.
-3. **Education & Project Experiences**: Edit `src/data/experiences.ts`.
-4. **Reading List, Uses/Toolbox & Gallery Photos**: Edit `src/data/garden.ts` (put photos in `public/images/garden/`).
-5. **Add Technical Blog Posts**: Drop a `.md` file into `src/content/blog/` (put images in `public/images/posts/`).
-6. **Add Life Essays**: Drop a `.md` file into `src/content/essays/`.
+1. **Brand, Profile, Background Image & Opacity, News, Module Switches, Giscus**: Edit `src/config/site.ts`.
+2. **Swap Klee Wallpaper**: Replace `public/images/bg-klee.jpg` directly (or update `SITE_CONFIG.background.image`).
+3. **Publications & BibTeX**: Edit `src/data/publications.ts`.
+4. **Education & Project Experiences**: Edit `src/data/experiences.ts`.
+5. **Reading List, Toolbox & Gallery Photos**: Edit `src/data/garden.ts` (put photos in `public/images/garden/`).
+6. **Add Blog Posts / Essays**: Add `.md` files in `src/content/blog/` or `src/content/essays/`.
 
-## Local Development
+## Local Development & Deployment
 
 ```bash
 npm install
@@ -34,6 +29,4 @@ npm run dev
 npm run build
 ```
 
-## GitHub Pages Deployment
-
-In GitHub repository **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. Every push to `main` automatically builds and deploys via `.github/workflows/deploy.yml`.
+Push `main` to GitHub and select **Settings → Pages → Source: GitHub Actions** to deploy automatically via `.github/workflows/deploy.yml`.

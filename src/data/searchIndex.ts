@@ -28,8 +28,8 @@ export async function buildSearchIndex(): Promise<SearchEntry[]> {
       type: 'publication' as const,
       title: pub.title,
       titleZh: pub.title,
-      summary: `${pub.venueShort} · ${pub.summaryZh}`,
-      tags: [...pub.tags, String(pub.year), pub.venueShort],
+      summary: `${pub.venueShort}${pub.doi ? ` · DOI ${pub.doi}` : ''} · ${pub.summaryZh}`,
+      tags: [...pub.tags, String(pub.year), pub.venueShort, ...(pub.doi ? [pub.doi] : [])],
       url: '/publications/',
     })),
     ...essays.map((essay) => ({
@@ -38,7 +38,7 @@ export async function buildSearchIndex(): Promise<SearchEntry[]> {
       titleZh: essay.data.title,
       summary: essay.data.description,
       tags: essay.data.tags,
-      url: `/garden/essays/${essay.id}/`,
+      url: `/life/essays/${essay.id}/`,
     })),
     ...READING_LIST.map((book) => ({
       type: 'reading' as const,
@@ -46,7 +46,7 @@ export async function buildSearchIndex(): Promise<SearchEntry[]> {
       titleZh: book.title,
       summary: `${book.author} — ${book.note.zh}`,
       tags: [book.author, book.year],
-      url: '/garden/#reading',
+      url: '/life/#reading',
     })),
     ...USES_TOOLBOX.flatMap((cat) =>
       cat.items.map((item) => ({
@@ -55,7 +55,7 @@ export async function buildSearchIndex(): Promise<SearchEntry[]> {
         titleZh: item.name,
         summary: item.detail.zh,
         tags: item.tag ? [item.tag] : [],
-        url: '/garden/#uses',
+        url: '/life/#uses',
       }))
     ),
   ];

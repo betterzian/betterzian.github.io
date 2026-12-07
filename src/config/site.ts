@@ -15,19 +15,32 @@ export interface NewsItem {
 export const SITE_CONFIG = {
   siteUrl: 'https://betterzian.github.io',
   brand: {
-    monogram: 'Z',
+    monogram: 'V',
     title: {
-      en: 'Zian Yuan',
-      zh: 'Zian Yuan · 数字花园', // TODO: 可在此替换为你的中文站点名
+      en: 'VIS HOME',
+      zh: 'VIS HOME',
     },
     tagline: {
-      en: 'Systems Research, Engineering & Digital Garden',
-      zh: '计算机系统研究、工程实践与个人数字花园',
+      en: 'For better. · Systems Research, Notes & Life',
+      zh: 'For better. · 计算机系统研究、技术笔记与日常记录',
     },
     description: {
-      en: 'Personal homepage of Zian Yuan — Computer Science researcher working on cluster colocation, serverless scheduling, and LLM serving systems.',
-      zh: 'Zian Yuan 的个人主页——专注集群混部调度、Serverless 与大模型推理系统，记录论文发表、工程实践与技术生活随笔。',
+      en: 'VIS HOME — Personal homepage of Zian Yuan, Computer Science researcher focusing on cluster colocation, serverless scheduling, and LLM serving systems.',
+      zh: 'VIS HOME — Zian Yuan 的个人主页，专注异构集群混部调度、Serverless 与大模型推理系统，记录论文发表、工程实践与日常随笔。',
     },
+  },
+
+  /**
+   * 网页背景图配置（支持桌面端与手机端自适应）
+   * - 默认使用 public/images/bg-klee.jpg（可莉主题暖光插画）
+   * - 如想换成你自己的可莉壁纸，直接替换 public/images/bg-klee.jpg 即可
+   * - 访客也可以在顶部栏一键切换「插画背景 / 纯净素底」
+   */
+  background: {
+    enabled: true,
+    image: '/images/bg-klee.jpg',
+    opacityLight: 0.52,
+    opacityDark: 0.32,
   },
 
   /**
@@ -37,7 +50,7 @@ export const SITE_CONFIG = {
   profile: {
     name: {
       en: 'Zian Yuan',
-      zh: 'Zian Yuan', // TODO: 如有需要，可改为你的中文姓名
+      zh: 'Zian Yuan', // TODO: 如需显示中文姓名，可直接修改此处
     },
     roleBadge: {
       en: 'Computer Science · Systems & AI Infra',
@@ -48,8 +61,8 @@ export const SITE_CONFIG = {
       zh: '毕业于东南大学计算机科学与工程学院（计算机网络和信息集成教育部重点实验室），师从李小平教授与王爽老师。主要研究方向为集群中微服务与机器学习任务的混合部署（Colocation）与资源调度，结合分布式算法、时间序列预测、强化学习与图神经网络，同时持续关注大模型推理系统与 Agentic AI 基础设施。',
     },
     shortBio: {
-      en: 'Exploring cluster colocation, Kubernetes scheduling, serverless function chains, and LLM serving systems — while tending a quiet corner for essays, books, and tools.',
-      zh: '探索异构集群混部、Kubernetes 调度、Serverless 函数链与大模型推理服务；也在这里留出一片安静角落，记录随笔、书单与效率工具。',
+      en: 'Exploring cluster colocation, Kubernetes scheduling, serverless function chains, and LLM serving systems.',
+      zh: '探索异构集群混部、Kubernetes 调度、Serverless 函数链与大模型推理服务，并记录科研之外的阅读、工具与日常。',
     },
     affiliation: {
       en: 'Southeast University, Nanjing, China',
@@ -105,7 +118,7 @@ export const SITE_CONFIG = {
    * - 启用 1 个：全宽舒展展示（Full-width Feature）
    * - 启用 2 个：桌面端对称双列并排，手机端上下堆叠
    * - 启用 3 个：桌面端 1 宽主卡 + 2 并排（或大屏 3 列），无孤立空位
-   * - 启用 4 个：桌面端优雅 2×2 编辑网格，手机端单列流式排布
+   * - 启用 4 个：桌面端优雅 2×2 网格，手机端单列流式排布
    */
   modules: {
     home: {
@@ -113,9 +126,9 @@ export const SITE_CONFIG = {
       publications: true,
       experiences: true,
       blog: true,
-      garden: true,
+      life: true,
     },
-    garden: {
+    life: {
       essays: true,
       reading: true,
       uses: true,
@@ -128,10 +141,19 @@ export const SITE_CONFIG = {
    */
   news: [
     {
+      date: '2026.01',
+      category: 'paper',
+      text: {
+        en: 'DRCSW accepted in IEEE Transactions on Services Computing (TSC); OneMore preprint released on SSRN.',
+        zh: '合作论文 DRCSW 发表在 IEEE Transactions on Services Computing (TSC)，一作论文 OneMore 预印本上线 SSRN。',
+      },
+      link: '/publications/',
+    },
+    {
       date: '2025.12',
       category: 'note',
       text: {
-        en: 'Published a comprehensive reading survey on Agentic AI & EuroSys ’25 cluster/MoE systems.',
+        en: 'Published a reading survey on Agentic AI & EuroSys ’25 cluster/MoE systems.',
         zh: '整理发布 Agentic AI 与 EuroSys ’25 前沿系统论文综述笔记（涵盖 VM 重调度与 MoE 加速）。',
       },
       link: '/blog/agentic-ai-survey/',
@@ -140,17 +162,17 @@ export const SITE_CONFIG = {
       date: '2025.11',
       category: 'note',
       text: {
-        en: 'Launched MLSys 2025 deep-dive series covering FlashInfer, DiffServe, FastTree, and KV Cache compression.',
+        en: 'Launched MLSys 2025 deep-dive series covering FlashInfer, DiffServe, FastTree, and KV Cache.',
         zh: '开启 MLSys 2025 论文精读专栏，涵盖 FlashInfer、DiffServe、FastTree 与 KV Cache 压缩。',
       },
       link: '/blog/mlsys-2025/',
     },
     {
-      date: '2024.10',
+      date: '2025.04',
       category: 'paper',
       text: {
-        en: 'Paper "Makespan minimization for workflows with multiple privacy levels" published in FGCS (Elsevier).',
-        zh: '论文《Makespan minimization for workflows with multiple privacy levels》发表于 Future Generation Computer Systems。',
+        en: 'AIHO officially published in Future Generation Computer Systems (Vol. 165, 107607).',
+        zh: '论文 AIHO 正式发表于 Future Generation Computer Systems（Vol. 165, 107607）。',
       },
       link: '/publications/',
     },
@@ -158,17 +180,8 @@ export const SITE_CONFIG = {
       date: '2024.10',
       category: 'paper',
       text: {
-        en: 'Released OneMore open-source implementation for heterogeneous cluster colocation scheduling.',
-        zh: '开源异构集群混部调度算法 OneMore 代码实现，并完成 PAMC 动态函数链内存配置研究。',
-      },
-      link: 'https://github.com/betterzian/OneMore',
-    },
-    {
-      date: '2024.07',
-      category: 'paper',
-      text: {
-        en: 'Paper "Cloud-edge-end workflow scheduling with multiple privacy levels" published in JPDC (Elsevier).',
-        zh: '论文《Cloud-edge-end workflow scheduling with multiple privacy levels》发表于 Journal of Parallel and Distributed Computing。',
+        en: 'Published workflow scheduling papers in FGCS (Vol. 159) and JPDC (Vol. 189).',
+        zh: '多隐私级工作流调度论文先后发表于 FGCS（Vol. 159）与 JPDC（Vol. 189）。',
       },
       link: '/publications/',
     },
@@ -176,10 +189,6 @@ export const SITE_CONFIG = {
 
   /**
    * Giscus 评论配置（基于 GitHub Discussions）
-   * 开启步骤：
-   * 1. 在 GitHub 仓库 Settings -> General 中开启 Discussions
-   * 2. 前往 https://giscus.app 获取 repoId 与 categoryId
-   * 3. 填入下方并将 enabled 改为 true 即可自动生效（已内置深浅色与中英文同步）
    */
   giscus: {
     enabled: false,
@@ -191,10 +200,10 @@ export const SITE_CONFIG = {
   },
 } as const;
 
-export type GardenModuleKey = keyof typeof SITE_CONFIG.modules.garden;
+export type LifeModuleKey = keyof typeof SITE_CONFIG.modules.life;
 
-export function getEnabledGardenModules(): GardenModuleKey[] {
-  return (Object.keys(SITE_CONFIG.modules.garden) as GardenModuleKey[]).filter(
-    (key) => SITE_CONFIG.modules.garden[key]
+export function getEnabledLifeModules(): LifeModuleKey[] {
+  return (Object.keys(SITE_CONFIG.modules.life) as LifeModuleKey[]).filter(
+    (key) => SITE_CONFIG.modules.life[key]
   );
 }

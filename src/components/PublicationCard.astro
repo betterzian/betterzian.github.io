@@ -18,12 +18,25 @@ const ui = UI_TEXT[lang].publications;
   data-pub-item
   data-category={pub.category}
   data-year={String(pub.year)}
-  data-search={`${pub.title} ${pub.venue} ${pub.authors.map((a) => a.name).join(' ')} ${pub.tags.join(' ')}`.toLowerCase()}
+  data-search={`${pub.title} ${pub.venue} ${pub.doi || ''} ${pub.authors.map((a) => a.name).join(' ')} ${pub.tags.join(' ')}`.toLowerCase()}
 >
   <div class="pub-meta-row">
-    <span class:list={['pill pill--mono', pub.category === 'journals' ? 'pill--accent' : 'pill--sage']}>
-      {pub.venueShort}
-    </span>
+    <div class="pub-meta-left">
+      <span class:list={['pill pill--mono', pub.category === 'journals' ? 'pill--accent' : 'pill--sage']}>
+        {pub.venueShort}
+      </span>
+      {pub.doi && (
+        <a
+          class="doi-link mono"
+          href={`https://doi.org/${pub.doi}`}
+          target="_blank"
+          rel="noreferrer"
+          title={`DOI: ${pub.doi}`}
+        >
+          DOI: {pub.doi}
+        </a>
+      )}
+    </div>
     <span class="pub-date mono">{pub.date}</span>
   </div>
 
@@ -76,26 +89,24 @@ const ui = UI_TEXT[lang].publications;
     >
       {ui.abstract}
     </button>
-    {pub.bibtex && (
-      <button
-        type="button"
-        class="btn btn--sm"
-        data-toggle-panel={`bib-${pub.id}-${compact ? 'c' : 'f'}`}
-        aria-expanded="false"
-      >
-        {ui.bibtex}
-      </button>
-    )}
+    <button
+      type="button"
+      class="btn btn--sm"
+      data-toggle-panel={`bib-${pub.id}-${compact ? 'c' : 'f'}`}
+      aria-expanded="false"
+    >
+      {ui.bibtex}
+    </button>
   </div>
 
   <div id={`abs-${pub.id}-${compact ? 'c' : 'f'}`} class="pub-drawer" hidden>
     <p class="pub-drawer__text">{pub.abstract}</p>
   </div>
 
-  {pub.bibtex && (
-    <div id={`bib-${pub.id}-${compact ? 'c' : 'f'}`} class="pub-drawer" hidden>
-      <div class="bib-head">
-        <span class="mono">BibTeX</span>
+  <div id={`bib-${pub.id}-${compact ? 'c' : 'f'}`} class="pub-drawer" hidden>
+    <div class="bib-head">
+      <span class="mono">BibTeX · {pub.citeKey}</span>
+      <div class="bib-head-actions">
         <button
           type="button"
           class="btn btn--sm"
@@ -105,20 +116,36 @@ const ui = UI_TEXT[lang].publications;
         >
           {ui.copyBibtex}
         </button>
+        <button
+          type="button"
+          class="btn btn--sm"
+          data-download-bibtex={pub.bibtex}
+          data-download-filename={`${pub.citeKey}.bib`}
+        >
+          ↓ {ui.downloadBib}
+        </button>
       </div>
-      <pre class="bib-code"><code>{pub.bibtex}</code></pre>
     </div>
-  )}
+    <pre class="bib-code"><code>{pub.bibtex}</code></pre>
+  </div>
 </article>
 
 <style>
   .pub-card {
-    background: var(--surface);
+    background: var(--surface-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     padding: 1.35rem 1.45rem;
     box-shadow: var(--shadow-sm);
-    transition: border-color var(--transition), box-shadow var(--transition);
+    transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+  }
+
+  :global(html[data-bg="off"]) .pub-card {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .pub-card:hover {
@@ -133,10 +160,29 @@ const ui = UI_TEXT[lang].publications;
 
   .pub-meta-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.55rem 0.75rem;
     margin-bottom: 0.65rem;
+  }
+
+  .pub-meta-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .doi-link {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    word-break: break-all;
+  }
+
+  .doi-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
   }
 
   .pub-date {
@@ -212,11 +258,19 @@ const ui = UI_TEXT[lang].publications;
 
   .bib-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 0.5rem;
     margin-bottom: 0.55rem;
     font-size: 0.8rem;
     color: var(--text-muted);
+  }
+
+  .bib-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
 
   .bib-code {

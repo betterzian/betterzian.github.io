@@ -20,9 +20,10 @@ interface Props {
 
 const { title, description, lang, canonicalPath } = Astro.props;
 const siteBrand = t(SITE_CONFIG.brand.title, lang);
-const fullTitle = title ? `${title} · ${siteBrand}` : `${siteBrand} — ${t(SITE_CONFIG.brand.tagline, lang)}`;
+const fullTitle = title ? `${title} · ${siteBrand}` : `${siteBrand} — ${t(SITE_CONFIG.profile.name, lang)}`;
 const metaDescription = description || t(SITE_CONFIG.brand.description, lang);
 const canonicalUrl = new URL(canonicalPath || Astro.url.pathname, SITE_CONFIG.siteUrl).toString();
+const bgCfg = SITE_CONFIG.background;
 ---
 
 <!doctype html>
@@ -43,7 +44,7 @@ const canonicalUrl = new URL(canonicalPath || Astro.url.pathname, SITE_CONFIG.si
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={new URL(SITE_CONFIG.profile.avatar, SITE_CONFIG.siteUrl).toString()} />
 
-    <!-- Editorial Serif + Clean Sans + Technical Mono Fonts (graceful swap to local CJK serif/sans) -->
+    <!-- Editorial Serif + Clean Sans + Technical Mono Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -51,17 +52,32 @@ const canonicalUrl = new URL(canonicalPath || Astro.url.pathname, SITE_CONFIG.si
       rel="stylesheet"
     />
 
-    <!-- Anti-FOUC theme initialization -->
-    <script is:inline>
+    <!-- Anti-FOUC theme & background initialization -->
+    <script is:inline define:vars={{ defaultBgEnabled: bgCfg.enabled }}>
       (function () {
-        const stored = localStorage.getItem('site-theme');
+        const storedTheme = localStorage.getItem('site-theme');
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const theme = stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+        const theme = storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : prefersDark ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', theme);
+
+        const storedBg = localStorage.getItem('site-bg');
+        const bgState = storedBg === 'on' || storedBg === 'off' ? storedBg : defaultBgEnabled ? 'on' : 'off';
+        document.documentElement.setAttribute('data-bg', bgState);
       })();
     </script>
   </head>
   <body>
+    {bgCfg.enabled && (
+      <div
+        class="site-bg no-print"
+        aria-hidden="true"
+        style={`--bg-opacity-light: ${bgCfg.opacityLight}; --bg-opacity-dark: ${bgCfg.opacityDark};`}
+      >
+        <div class="site-bg__img" style={`background-image: url('${bgCfg.image}');`}></div>
+        <div class="site-bg__veil"></div>
+      </div>
+    )}
+
     <Header lang={lang} currentPath={Astro.url.pathname} />
     <main id="main-content">
       <slot />
@@ -69,7 +85,7 @@ const canonicalUrl = new URL(canonicalPath || Astro.url.pathname, SITE_CONFIG.si
     <Footer lang={lang} />
     <SearchModal lang={lang} />
 
-    <!-- Global Theme Sync & Code Copy Enhancer -->
+    <!-- Global Theme, Background Toggle & Code Copy Enhancer -->
     <script is:inline>
       (function () {
         function setTheme(nextTheme) {
@@ -78,11 +94,24 @@ const canonicalUrl = new URL(canonicalPath || Astro.url.pathname, SITE_CONFIG.si
           window.dispatchEvent(new CustomEvent('site-theme-change', { detail: { theme: nextTheme } }));
         }
 
+        function setBg(nextBg) {
+          document.documentElement.setAttribute('data-bg', nextBg);
+          localStorage.setItem('site-bg', nextBg);
+        }
+
         document.addEventListener('click', function (e) {
-          const toggleBtn = e.target.closest('[data-theme-toggle]');
-          if (!toggleBtn) return;
-          const current = document.documentElement.getAttribute('data-theme') || 'light';
-          setTheme(current === 'dark' ? 'light' : 'dark');
+          const themeBtn = e.target.closest('[data-theme-toggle]');
+          if (themeBtn) {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            setTheme(current === 'dark' ? 'light' : 'dark');
+            return;
+          }
+
+          const bgBtn = e.target.closest('[data-bg-toggle]');
+          if (bgBtn) {
+            const currentBg = document.documentElement.getAttribute('data-bg') || 'on';
+            setBg(currentBg === 'on' ? 'off' : 'on');
+          }
         });
 
         // Wrap markdown tables for mobile horizontal scrolling & add copy buttons to code blocks
