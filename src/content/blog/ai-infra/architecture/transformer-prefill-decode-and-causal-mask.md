@@ -7,7 +7,6 @@ subcategory: "模型架构与注意力"
 series: "AI Infra 学习笔记"
 lang: "zh"
 tags:
-  - "AI Infra"
   - "Transformer"
   - "Prefill & Decode"
   - "RoPE"

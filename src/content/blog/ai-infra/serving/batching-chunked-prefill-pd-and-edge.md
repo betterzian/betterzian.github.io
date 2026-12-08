@@ -7,7 +7,6 @@ subcategory: "推理调度与系统架构"
 series: "AI Infra 学习笔记"
 lang: "zh"
 tags:
-  - "AI Infra"
   - "Chunked Prefill"
   - "PD分离"
   - "PagedAttention"

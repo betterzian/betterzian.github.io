@@ -7,7 +7,6 @@ subcategory: "第一性原理与性能分析"
 series: "AI Infra 学习笔记"
 lang: "zh"
 tags:
-  - "AI Infra"
   - "Roofline"
   - "算术强度"
   - "显存预算"

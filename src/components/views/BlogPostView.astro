@@ -21,12 +21,28 @@ interface Props {
 const { post, prevPost, nextPost, lang } = Astro.props;
 const ui = UI_TEXT[lang].blog;
 const { Content, headings } = await render(post);
-const readMin = estimateReadTime(post.body || '');
+const rawBody = post.body || '';
+const readMin = estimateReadTime(rawBody);
 const taxonomy = resolveBlogTaxonomy(post.data);
 const categoryLabel = getCategoryLabel(taxonomy.category, lang);
 const subcategoryLabel = getSubcategoryLabel(taxonomy.subcategory, lang);
 const categoryUrl = `${localePath('/blog/', lang)}?category=${encodeURIComponent(taxonomy.category)}`;
 const subcategoryUrl = `${categoryUrl}&subcategory=${encodeURIComponent(taxonomy.subcategory)}`;
+
+// Deduplicate tags that already repeat the category or subcategory name
+const taxonomyNames = new Set(
+  [
+    taxonomy.category,
+    taxonomy.subcategory,
+    getCategoryLabel(taxonomy.category, 'en'),
+    getCategoryLabel(taxonomy.category, 'zh'),
+    getSubcategoryLabel(taxonomy.subcategory, 'en'),
+    getSubcategoryLabel(taxonomy.subcategory, 'zh'),
+  ].map((s) => s.trim().toLowerCase())
+);
+const displayTags = post.data.tags.filter(
+  (tag) => !taxonomyNames.has(tag.trim().toLowerCase())
+);
 ---
 
 <div class="container page-shell">
@@ -43,13 +59,11 @@ const subcategoryUrl = `${categoryUrl}&subcategory=${encodeURIComponent(taxonomy
     <article class="article-main">
       <div class="card article-card">
         <header class="article-header">
-          <div class="article-badges">
+          <div class="article-taxonomy">
             <a href={categoryUrl} class="pill pill--accent">{categoryLabel}</a>
+            <span class="article-taxonomy__sep" aria-hidden="true">/</span>
             <a href={subcategoryUrl} class="pill pill--sage">{subcategoryLabel}</a>
             <span class="pill pill--mono">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
-            {post.data.tags.map((tag) => (
-              <span class="pill">#{tag}</span>
-            ))}
           </div>
 
           <h1 class="article-title">{post.data.title}</h1>
@@ -59,11 +73,24 @@ const subcategoryUrl = `${categoryUrl}&subcategory=${encodeURIComponent(taxonomy
             <span aria-hidden="true">·</span>
             <span>{readMin} {ui.readTimeUnit}</span>
           </div>
+
+          {displayTags.length > 0 && (
+            <div class="article-tags" aria-label={ui.tagLabel}>
+              {displayTags.map((tag) => (
+                <a
+                  href={`${localePath('/blog/', lang)}?tag=${encodeURIComponent(tag)}`}
+                  class="article-tag-link"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )}
         </header>
 
         <!-- Mobile TOC slots cleanly right here via CSS visibility -->
         <div class="mobile-toc-slot">
-          <TableOfContents headings={headings} lang={lang} />
+          <TableOfContents headings={headings} rawBody={rawBody} lang={lang} />
         </div>
 
         <div class="prose">
@@ -96,7 +123,7 @@ const subcategoryUrl = `${categoryUrl}&subcategory=${encodeURIComponent(taxonomy
     </article>
 
     <div class="desktop-toc-slot">
-      <TableOfContents headings={headings} lang={lang} />
+      <TableOfContents headings={headings} rawBody={rawBody} lang={lang} />
     </div>
   </div>
 </div>
@@ -147,7 +174,7 @@ const subcategoryUrl = `${categoryUrl}&subcategory=${encodeURIComponent(taxonomy
 
   @media (min-width: 1024px) {
     .article-layout {
-      grid-template-columns: minmax(0, 1fr) 230px;
+      grid-template-columns: minmax(0, 1fr) 240px;
     }
   }
 
@@ -162,16 +189,23 @@ const subcategoryUrl = `${categoryUrl}&subcategory=${encodeURIComponent(taxonomy
   }
 
   .article-header {
-    padding-bottom: 1.5rem;
+    padding-bottom: 1.4rem;
     margin-bottom: 1.75rem;
     border-bottom: 1px solid var(--border);
   }
 
-  .article-badges {
+  .article-taxonomy {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.45rem;
     margin-bottom: 0.9rem;
+  }
+
+  .article-taxonomy__sep {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    opacity: 0.65;
   }
 
   .article-title {
@@ -186,6 +220,29 @@ const subcategoryUrl = `${categoryUrl}&subcategory=${encodeURIComponent(taxonomy
     gap: 0.5rem;
     font-size: 0.82rem;
     color: var(--text-muted);
+  }
+
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.65rem;
+    margin-top: 0.85rem;
+  }
+
+  .article-tag-link {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    padding: 0.14rem 0.52rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    border: 1px solid transparent;
+    transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+  }
+
+  .article-tag-link:hover {
+    color: var(--accent);
+    border-color: var(--border);
+    background: var(--surface);
   }
 
   .mobile-toc-slot {

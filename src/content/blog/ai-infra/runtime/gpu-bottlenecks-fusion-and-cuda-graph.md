@@ -7,7 +7,6 @@ subcategory: "编译与运行时优化"
 series: "AI Infra 学习笔记"
 lang: "zh"
 tags:
-  - "AI Infra"
   - "算子融合"
   - "CUDA Graph"
   - "TorchDynamo"
