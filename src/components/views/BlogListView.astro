@@ -2,6 +2,14 @@
 import { getCollection } from 'astro:content';
 import type { Locale } from '../../config/site';
 import { UI_TEXT, localePath, formatDate, estimateReadTime } from '../../i18n/ui';
+import {
+  resolveBlogTaxonomy,
+  getCategoryLabel,
+  getCategoryDesc,
+  getCategoryOrder,
+  getSubcategoryLabel,
+  getSubcategoryOrder,
+} from '../../data/blogTaxonomy';
 
 interface Props {
   lang: Locale;
@@ -10,12 +18,71 @@ interface Props {
 const { lang } = Astro.props;
 const ui = UI_TEXT[lang].blog;
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime()
-);
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .map((post) => {
+    const taxonomy = resolveBlogTaxonomy(post.data);
+    return {
+      post,
+      category: taxonomy.category,
+      subcategory: taxonomy.subcategory,
+      readMin: estimateReadTime(post.body || ''),
+    };
+  });
 
-const seriesList = Array.from(new Set(posts.map((p) => p.data.series).filter(Boolean))) as string[];
-const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+const categoryCounts = new Map<string, number>();
+const subcatCounts = new Map<string, { category: string; subcategory: string; count: number }>();
+
+for (const item of posts) {
+  categoryCounts.set(item.category, (categoryCounts.get(item.category) || 0) + 1);
+  const subKey = `${item.category}::${item.subcategory}`;
+  const prev = subcatCounts.get(subKey);
+  if (prev) {
+    prev.count += 1;
+  } else {
+    subcatCounts.set(subKey, {
+      category: item.category,
+      subcategory: item.subcategory,
+      count: 1,
+    });
+  }
+}
+
+const categories = Array.from(categoryCounts.entries())
+  .sort((a, b) => getCategoryOrder(a[0]) - getCategoryOrder(b[0]) || a[0].localeCompare(b[0]))
+  .map(([key, count]) => ({
+    key,
+    label: getCategoryLabel(key, lang),
+    desc: getCategoryDesc(key, lang),
+    count,
+  }));
+
+const subcategories = Array.from(subcatCounts.values())
+  .sort(
+    (a, b) =>
+      getCategoryOrder(a.category) - getCategoryOrder(b.category) ||
+      getSubcategoryOrder(a.subcategory) - getSubcategoryOrder(b.subcategory) ||
+      a.subcategory.localeCompare(b.subcategory)
+  )
+  .map((entry) => ({
+    ...entry,
+    label: getSubcategoryLabel(entry.subcategory, lang),
+  }));
+
+const groupedCategories = categories.map((cat) => {
+  const catSubcats = subcategories
+    .filter((sc) => sc.category === cat.key)
+    .map((sc) => ({
+      ...sc,
+      items: posts.filter((p) => p.category === cat.key && p.subcategory === sc.subcategory),
+    }));
+  return {
+    ...cat,
+    subcategories: catSubcats,
+  };
+});
+
+const tagList = Array.from(new Set(posts.flatMap((p) => p.post.data.tags))).sort();
 ---
 
 <div class="container page-shell">
@@ -25,7 +92,7 @@ const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
     <p class="page-header__subtitle">{ui.subtitle}</p>
   </header>
 
-  <!-- Filter Controls -->
+  <!-- Filter Controls: Search + Category (大类) + Cascading Subcategory (子类) + Tags -->
   <section class="card blog-controls" aria-label="Blog Filters">
     <input
       id="blog-filter-search"
@@ -35,62 +102,122 @@ const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
       autocomplete="off"
     />
 
-    <div class="blog-filter-group">
-      <div class="filter-bar" role="group" aria-label="Series">
-        <button type="button" class="filter-chip is-active" data-blog-series="all">{ui.allSeries}</button>
-        {seriesList.map((series) => (
-          <button type="button" class="filter-chip" data-blog-series={series}>{series}</button>
+    <div class="blog-filter-row">
+      <span class="blog-filter-label">{ui.categoryLabel}</span>
+      <div class="filter-bar" role="group" aria-label={ui.categoryLabel}>
+        <button type="button" class="filter-chip is-active" data-blog-category="all">
+          {ui.allCategories}
+          <span class="chip-count">{posts.length}</span>
+        </button>
+        {categories.map((cat) => (
+          <button type="button" class="filter-chip" data-blog-category={cat.key}>
+            {cat.label}
+            <span class="chip-count">{cat.count}</span>
+          </button>
         ))}
       </div>
     </div>
 
-    <div class="blog-filter-group">
-      <div class="filter-bar" role="group" aria-label="Tags">
-        <button type="button" class="filter-chip is-active" data-blog-tag="all">{ui.allTags}</button>
+    <div class="blog-filter-row">
+      <span class="blog-filter-label">{ui.subcategoryLabel}</span>
+      <div class="filter-bar" role="group" aria-label={ui.subcategoryLabel} id="blog-subcat-bar">
+        <button type="button" class="filter-chip is-active" data-blog-subcategory="all" data-parent-category="all">
+          {ui.allSubcategories}
+        </button>
+        {subcategories.map((sc) => (
+          <button
+            type="button"
+            class="filter-chip"
+            data-blog-subcategory={sc.subcategory}
+            data-parent-category={sc.category}
+          >
+            {sc.label}
+            <span class="chip-count">{sc.count}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="blog-filter-row">
+      <span class="blog-filter-label">{ui.tagLabel}</span>
+      <div class="filter-bar filter-bar--tags" role="group" aria-label={ui.tagLabel}>
+        <button type="button" class="filter-chip filter-chip--sm is-active" data-blog-tag="all">
+          {ui.allTags}
+        </button>
         {tagList.map((tag) => (
-          <button type="button" class="filter-chip" data-blog-tag={tag}>#{tag}</button>
+          <button type="button" class="filter-chip filter-chip--sm" data-blog-tag={tag}>
+            #{tag}
+          </button>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Articles List -->
-  <section class="blog-grid" id="blog-list">
-    {posts.map((post) => {
-      const readMin = estimateReadTime(post.body || '');
-      return (
-        <article
-          class="card card--interactive blog-card"
-          data-blog-item
-          data-series={post.data.series || ''}
-          data-tags={post.data.tags.join('|').toLowerCase()}
-          data-search={`${post.data.title} ${post.data.description} ${post.data.series || ''} ${post.data.tags.join(' ')}`.toLowerCase()}
-        >
-          <a href={localePath(`/blog/${post.id}/`, lang)} class="blog-card__link">
-            <div class="blog-card__meta">
-              <div class="blog-card__badges">
-                {post.data.series && <span class="pill pill--sage">{post.data.series}</span>}
-                <span class="pill pill--mono">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
-              </div>
-              <span class="mono text-muted blog-card__date">{formatDate(post.data.date, lang)}</span>
-            </div>
+  <!-- Grouped Articles by Category (大类) -> Subcategory (子类) -->
+  <div id="blog-list" class="blog-taxonomy-list">
+    {groupedCategories.map((cat) => (
+      <section class="blog-cat-section" data-blog-cat-group={cat.key}>
+        <div class="blog-cat-header">
+          <div class="blog-cat-header__main">
+            <h2 class="blog-cat-title">{cat.label}</h2>
+            <span class="pill pill--accent mono" data-cat-visible-count>{cat.count}</span>
+          </div>
+          {cat.desc && <p class="blog-cat-desc">{cat.desc}</p>}
+        </div>
 
-            <h2 class="blog-card__title">{post.data.title}</h2>
-            <p class="blog-card__desc">{post.data.description}</p>
-
-            <div class="blog-card__footer">
-              <div class="blog-card__tags">
-                {post.data.tags.map((tag) => (
-                  <span class="tag-inline">#{tag}</span>
-                ))}
+        <div class="blog-subcat-stack">
+          {cat.subcategories.map((sc) => (
+            <div class="blog-subcat-group" data-blog-subcat-group={`${cat.key}::${sc.subcategory}`}>
+              <div class="blog-subcat-header">
+                <h3 class="blog-subcat-title">{sc.label}</h3>
+                <span class="blog-subcat-line" aria-hidden="true"></span>
+                <span class="mono text-muted blog-subcat-count" data-subcat-visible-count>{sc.count}</span>
               </div>
-              <span class="mono blog-card__read">{readMin} {ui.readTimeUnit}</span>
+
+              <div class="blog-grid">
+                {sc.items.map(({ post, category, subcategory, readMin }) => {
+                  const catLabel = getCategoryLabel(category, lang);
+                  const subLabel = getSubcategoryLabel(subcategory, lang);
+                  return (
+                    <article
+                      class="card card--interactive blog-card"
+                      data-blog-item
+                      data-category={category}
+                      data-subcategory={subcategory}
+                      data-tags={post.data.tags.join('|').toLowerCase()}
+                      data-search={`${post.data.title} ${post.data.description} ${category} ${catLabel} ${subcategory} ${subLabel} ${post.data.series || ''} ${post.data.tags.join(' ')}`.toLowerCase()}
+                    >
+                      <a href={localePath(`/blog/${post.id}/`, lang)} class="blog-card__link">
+                        <div class="blog-card__meta">
+                          <div class="blog-card__badges">
+                            <span class="pill pill--sage">{subLabel}</span>
+                            <span class="pill pill--mono">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
+                          </div>
+                          <span class="mono text-muted blog-card__date">{formatDate(post.data.date, lang)}</span>
+                        </div>
+
+                        <h4 class="blog-card__title">{post.data.title}</h4>
+                        <p class="blog-card__desc">{post.data.description}</p>
+
+                        <div class="blog-card__footer">
+                          <div class="blog-card__tags">
+                            {post.data.tags.map((tag) => (
+                              <span class="tag-inline">#{tag}</span>
+                            ))}
+                          </div>
+                          <span class="mono blog-card__read">{readMin} {ui.readTimeUnit}</span>
+                        </div>
+                      </a>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
-          </a>
-        </article>
-      );
-    })}
-  </section>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
 
   <p id="blog-empty" class="empty-msg" hidden>{ui.noResults}</p>
 </div>
@@ -98,36 +225,103 @@ const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
 <script is:inline>
   (function () {
     const items = Array.from(document.querySelectorAll('#blog-list [data-blog-item]'));
-    const seriesBtns = Array.from(document.querySelectorAll('[data-blog-series]'));
+    const catGroups = Array.from(document.querySelectorAll('#blog-list [data-blog-cat-group]'));
+    const subcatGroups = Array.from(document.querySelectorAll('#blog-list [data-blog-subcat-group]'));
+    const catBtns = Array.from(document.querySelectorAll('[data-blog-category]'));
+    const subcatBtns = Array.from(document.querySelectorAll('[data-blog-subcategory]'));
     const tagBtns = Array.from(document.querySelectorAll('[data-blog-tag]'));
     const searchInput = document.getElementById('blog-filter-search');
     const emptyEl = document.getElementById('blog-empty');
     if (!items.length) return;
 
-    let activeSeries = 'all';
+    let activeCategory = 'all';
+    let activeSubcategory = 'all';
     let activeTag = 'all';
+
+    function syncSubcategoryButtons() {
+      let activeStillVisible = activeSubcategory === 'all';
+      subcatBtns.forEach(function (btn) {
+        const sub = btn.dataset.blogSubcategory || 'all';
+        const parent = btn.dataset.parentCategory || 'all';
+        if (sub === 'all') {
+          btn.hidden = false;
+        } else {
+          const visible = activeCategory === 'all' || parent === activeCategory;
+          btn.hidden = !visible;
+          if (visible && sub === activeSubcategory) {
+            activeStillVisible = true;
+          }
+        }
+      });
+
+      if (!activeStillVisible) {
+        activeSubcategory = 'all';
+      }
+
+      subcatBtns.forEach(function (btn) {
+        const sub = btn.dataset.blogSubcategory || 'all';
+        const parent = btn.dataset.parentCategory || 'all';
+        const isSelected =
+          sub === activeSubcategory &&
+          (sub === 'all' || activeCategory === 'all' || parent === activeCategory);
+        btn.classList.toggle('is-active', isSelected);
+      });
+    }
 
     function applyFilter() {
       const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
-      let shown = 0;
+      let totalShown = 0;
 
       items.forEach(function (el) {
-        const matchSeries = activeSeries === 'all' || el.dataset.series === activeSeries;
+        const matchCat = activeCategory === 'all' || el.dataset.category === activeCategory;
+        const matchSub = activeSubcategory === 'all' || el.dataset.subcategory === activeSubcategory;
         const tags = (el.dataset.tags || '').split('|');
         const matchTag = activeTag === 'all' || tags.includes(activeTag.toLowerCase());
         const matchText = !q || (el.dataset.search || '').includes(q);
-        const visible = matchSeries && matchTag && matchText;
+        const visible = matchCat && matchSub && matchTag && matchText;
         el.hidden = !visible;
-        if (visible) shown += 1;
+        if (visible) totalShown += 1;
       });
 
-      if (emptyEl) emptyEl.hidden = shown > 0;
+      subcatGroups.forEach(function (group) {
+        const visibleInSub = group.querySelectorAll('[data-blog-item]:not([hidden])').length;
+        group.hidden = visibleInSub === 0;
+        const countEl = group.querySelector('[data-subcat-visible-count]');
+        if (countEl) countEl.textContent = String(visibleInSub);
+      });
+
+      catGroups.forEach(function (group) {
+        const visibleInCat = group.querySelectorAll('[data-blog-item]:not([hidden])').length;
+        group.hidden = visibleInCat === 0;
+        const countEl = group.querySelector('[data-cat-visible-count]');
+        if (countEl) countEl.textContent = String(visibleInCat);
+      });
+
+      if (emptyEl) emptyEl.hidden = totalShown > 0;
     }
 
-    seriesBtns.forEach(function (btn) {
+    catBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        activeSeries = btn.dataset.blogSeries || 'all';
-        seriesBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        activeCategory = btn.dataset.blogCategory || 'all';
+        catBtns.forEach(function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+        syncSubcategoryButtons();
+        applyFilter();
+      });
+    });
+
+    subcatBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeSubcategory = btn.dataset.blogSubcategory || 'all';
+        const parent = btn.dataset.parentCategory || 'all';
+        if (activeSubcategory !== 'all' && activeCategory === 'all' && parent !== 'all') {
+          activeCategory = parent;
+          catBtns.forEach(function (b) {
+            b.classList.toggle('is-active', (b.dataset.blogCategory || 'all') === activeCategory);
+          });
+        }
+        syncSubcategoryButtons();
         applyFilter();
       });
     });
@@ -135,13 +329,68 @@ const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
     tagBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         activeTag = btn.dataset.blogTag || 'all';
-        tagBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        tagBtns.forEach(function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
         applyFilter();
       });
     });
 
     if (searchInput) {
       searchInput.addEventListener('input', applyFilter);
+    }
+
+    // Apply initial query params (?category=...&subcategory=...&tag=...)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qCat = params.get('category');
+      const qSub = params.get('subcategory');
+      const qTag = params.get('tag');
+
+      if (qCat) {
+        const targetCat = catBtns.find(function (b) {
+          return b.dataset.blogCategory === qCat;
+        });
+        if (targetCat) {
+          activeCategory = qCat;
+          catBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b === targetCat);
+          });
+        }
+      }
+
+      syncSubcategoryButtons();
+
+      if (qSub) {
+        const targetSub = subcatBtns.find(function (b) {
+          return (
+            b.dataset.blogSubcategory === qSub &&
+            !b.hidden
+          );
+        });
+        if (targetSub) {
+          activeSubcategory = qSub;
+          syncSubcategoryButtons();
+        }
+      }
+
+      if (qTag) {
+        const targetTag = tagBtns.find(function (b) {
+          return (b.dataset.blogTag || '').toLowerCase() === qTag.toLowerCase();
+        });
+        if (targetTag) {
+          activeTag = targetTag.dataset.blogTag || 'all';
+          tagBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b === targetTag);
+          });
+        }
+      }
+
+      if (qCat || qSub || qTag) {
+        applyFilter();
+      }
+    } catch {
+      // Ignore malformed URL query strings
     }
   })();
 </script>
@@ -150,14 +399,124 @@ const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
   .blog-controls {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
-    margin-bottom: 1.75rem;
-    padding: 1.2rem 1.3rem;
+    gap: 0.9rem;
+    margin-bottom: 2rem;
+    padding: 1.25rem 1.35rem;
+  }
+
+  .blog-filter-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+    align-items: start;
+  }
+
+  @media (min-width: 720px) {
+    .blog-filter-row {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+  }
+
+  .blog-filter-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    padding-top: 0.42rem;
+  }
+
+  .chip-count {
+    display: inline-block;
+    margin-left: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    opacity: 0.78;
+  }
+
+  .filter-chip--sm {
+    padding: 0.28rem 0.72rem;
+    font-size: 0.79rem;
+  }
+
+  .filter-bar--tags {
+    gap: 0.4rem;
+  }
+
+  .blog-taxonomy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .blog-cat-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .blog-cat-header {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .blog-cat-header__main {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .blog-cat-title {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  .blog-cat-desc {
+    margin: 0.38rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .blog-subcat-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .blog-subcat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .blog-subcat-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .blog-subcat-title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--sage);
+    white-space: nowrap;
+  }
+
+  .blog-subcat-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .blog-subcat-count {
+    font-size: 0.78rem;
   }
 
   .blog-grid {
     display: grid;
-    gap: 1.15rem;
+    gap: 1.1rem;
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -175,7 +534,7 @@ const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 1.35rem 1.45rem;
+    padding: 1.3rem 1.4rem;
     color: inherit;
   }
 
@@ -185,7 +544,7 @@ const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.68rem;
   }
 
   .blog-card__badges {
@@ -199,9 +558,10 @@ const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
   }
 
   .blog-card__title {
-    font-size: 1.2rem;
-    line-height: 1.38;
-    margin: 0 0 0.55rem;
+    font-family: var(--font-serif);
+    font-size: 1.16rem;
+    line-height: 1.4;
+    margin: 0 0 0.52rem;
     color: var(--text);
   }
 
@@ -210,9 +570,9 @@ const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
   }
 
   .blog-card__desc {
-    font-size: 0.89rem;
+    font-size: 0.88rem;
     color: var(--text-muted);
-    margin: 0 0 1rem;
+    margin: 0 0 0.95rem;
     flex: 1;
   }
 
@@ -222,18 +582,18 @@ const tagList = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding-top: 0.75rem;
+    padding-top: 0.72rem;
     border-top: 1px solid var(--border);
   }
 
   .blog-card__tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: 0.42rem;
   }
 
   .tag-inline {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
   }
 

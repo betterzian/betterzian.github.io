@@ -3,6 +3,11 @@ import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import type { Locale } from '../../config/site';
 import { UI_TEXT, localePath, formatDate, estimateReadTime } from '../../i18n/ui';
+import {
+  resolveBlogTaxonomy,
+  getCategoryLabel,
+  getSubcategoryLabel,
+} from '../../data/blogTaxonomy';
 import TableOfContents from '../TableOfContents.astro';
 import GiscusComments from '../GiscusComments.astro';
 
@@ -17,11 +22,21 @@ const { post, prevPost, nextPost, lang } = Astro.props;
 const ui = UI_TEXT[lang].blog;
 const { Content, headings } = await render(post);
 const readMin = estimateReadTime(post.body || '');
+const taxonomy = resolveBlogTaxonomy(post.data);
+const categoryLabel = getCategoryLabel(taxonomy.category, lang);
+const subcategoryLabel = getSubcategoryLabel(taxonomy.subcategory, lang);
+const categoryUrl = `${localePath('/blog/', lang)}?category=${encodeURIComponent(taxonomy.category)}`;
+const subcategoryUrl = `${categoryUrl}&subcategory=${encodeURIComponent(taxonomy.subcategory)}`;
 ---
 
 <div class="container page-shell">
   <div class="back-row">
     <a href={localePath('/blog/', lang)} class="back-link">← {ui.backToBlog}</a>
+    <nav class="post-breadcrumb" aria-label="Category breadcrumb">
+      <a href={categoryUrl}>{categoryLabel}</a>
+      <span aria-hidden="true">/</span>
+      <a href={subcategoryUrl}>{subcategoryLabel}</a>
+    </nav>
   </div>
 
   <div class="article-layout">
@@ -29,7 +44,8 @@ const readMin = estimateReadTime(post.body || '');
       <div class="card article-card">
         <header class="article-header">
           <div class="article-badges">
-            {post.data.series && <span class="pill pill--sage">{post.data.series}</span>}
+            <a href={categoryUrl} class="pill pill--accent">{categoryLabel}</a>
+            <a href={subcategoryUrl} class="pill pill--sage">{subcategoryLabel}</a>
             <span class="pill pill--mono">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
             {post.data.tags.map((tag) => (
               <span class="pill">#{tag}</span>
@@ -87,6 +103,11 @@ const readMin = estimateReadTime(post.body || '');
 
 <style>
   .back-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
     margin-bottom: 1.25rem;
   }
 
@@ -97,6 +118,23 @@ const readMin = estimateReadTime(post.body || '');
   }
 
   .back-link:hover {
+    color: var(--accent);
+  }
+
+  .post-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .post-breadcrumb a {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .post-breadcrumb a:hover {
     color: var(--accent);
   }
 

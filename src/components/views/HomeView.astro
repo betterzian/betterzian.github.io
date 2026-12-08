@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { SITE_CONFIG, getEnabledLifeModules, type Locale } from '../../config/site';
 import { UI_TEXT, localePath, t, formatDate, estimateReadTime } from '../../i18n/ui';
+import { resolveBlogTaxonomy, getCategoryLabel, getSubcategoryLabel } from '../../data/blogTaxonomy';
 import { PUBLICATIONS } from '../../data/publications';
 import { EXPERIENCES } from '../../data/experiences';
 import { READING_LIST, USES_TOOLBOX, GALLERY_PHOTOS } from '../../data/garden';
@@ -153,19 +154,24 @@ const showLife = modules.home.life && enabledLife.length > 0;
             </a>
           </div>
           <div class="stack-sm">
-            {recentPosts.map((post) => (
-              <a href={localePath(`/blog/${post.id}/`, lang)} class="card-soft post-preview">
-                <div class="post-preview__meta">
-                  {post.data.series && <span class="pill pill--sage">{post.data.series}</span>}
-                  <span class="mono text-muted">{formatDate(post.data.date, lang)}</span>
-                </div>
-                <div class="post-preview__title">{post.data.title}</div>
-                <p class="post-preview__desc">{post.data.description}</p>
-                <div class="post-preview__foot mono">
-                  <span>{estimateReadTime(post.body || '')} {ui.blog.readTimeUnit}</span>
-                </div>
-              </a>
-            ))}
+            {recentPosts.map((post) => {
+              const tax = resolveBlogTaxonomy(post.data);
+              return (
+                <a href={localePath(`/blog/${post.id}/`, lang)} class="card-soft post-preview">
+                  <div class="post-preview__meta">
+                    <span class="pill pill--sage">
+                      {getCategoryLabel(tax.category, lang)} · {getSubcategoryLabel(tax.subcategory, lang)}
+                    </span>
+                    <span class="mono text-muted">{formatDate(post.data.date, lang)}</span>
+                  </div>
+                  <div class="post-preview__title">{post.data.title}</div>
+                  <p class="post-preview__desc">{post.data.description}</p>
+                  <div class="post-preview__foot mono">
+                    <span>{estimateReadTime(post.body || '')} {ui.blog.readTimeUnit}</span>
+                  </div>
+                </a>
+              );
+            })}
           </div>
         </div>
       )}

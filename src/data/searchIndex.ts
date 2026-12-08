@@ -2,6 +2,11 @@ import { getCollection } from 'astro:content';
 import { SITE_CONFIG } from '../config/site';
 import { PUBLICATIONS } from './publications';
 import { READING_LIST, USES_TOOLBOX } from './garden';
+import {
+  resolveBlogTaxonomy,
+  getCategoryLabel,
+  getSubcategoryLabel,
+} from './blogTaxonomy';
 
 export interface SearchEntry {
   type: 'blog' | 'publication' | 'essay' | 'reading' | 'uses';
@@ -21,14 +26,27 @@ export async function buildSearchIndex(): Promise<SearchEntry[]> {
       : [];
 
   return [
-    ...posts.map((post) => ({
-      type: 'blog' as const,
-      title: post.data.title,
-      titleZh: post.data.title,
-      summary: post.data.description,
-      tags: [...post.data.tags, ...(post.data.series ? [post.data.series] : [])],
-      url: `/blog/${post.id}/`,
-    })),
+    ...posts.map((post) => {
+      const tax = resolveBlogTaxonomy(post.data);
+      const taxonomyTags = Array.from(
+        new Set([
+          tax.category,
+          getCategoryLabel(tax.category, 'en'),
+          tax.subcategory,
+          getSubcategoryLabel(tax.subcategory, 'en'),
+          ...(post.data.series ? [post.data.series] : []),
+          ...post.data.tags,
+        ])
+      );
+      return {
+        type: 'blog' as const,
+        title: post.data.title,
+        titleZh: post.data.title,
+        summary: post.data.description,
+        tags: taxonomyTags,
+        url: `/blog/${post.id}/`,
+      };
+    }),
     ...PUBLICATIONS.map((pub) => ({
       type: 'publication' as const,
       title: pub.title,
