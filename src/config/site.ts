@@ -155,11 +155,11 @@ export const SITE_CONFIG = {
    */
   news: [
     {
-      date: '2026.10',
+      date: '2026.12',
       category: 'paper',
       text: {
-        en: 'Released PrivacyGuard (arXiv:2610.16778) with open-source code for source-linked PII protection in cloud GUI agents.',
-        zh: '一作论文 PrivacyGuard（arXiv:2610.16778）上线并开源代码：面向云端 GUI Agent 的源关联 PII 脱敏与本地可解析引用中间件。',
+        en: 'Updated PrivacyGuard (arXiv:2610.16778 v2) with open-source code for device-side PII protection in cloud-based mobile GUI agents.',
+        zh: '更新一作论文 PrivacyGuard（arXiv:2610.16778 v2）并开源代码：面向云端移动 GUI Agent 的端侧 PII 隐私保护系统。',
       },
       link: '/publications/',
     },
