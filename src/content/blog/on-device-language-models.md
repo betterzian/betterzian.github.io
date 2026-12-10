@@ -10,7 +10,7 @@ tags:
   - "Survey"
 ---
 
-including paper: On-Device Language Models: A Comprehensive Review
+including paper: [On-Device Language Models: A Comprehensive Review](https://arxiv.org/abs/2409.00088) *(Note: author-year citations below, such as `(Yao et al., 2024c)`, follow the bibliography of this review paper.)*
 
 title: On-Device Language Models: A Comprehensive Review
 =====
@@ -28,7 +28,7 @@ Classic methods for training on resource-constrained devices include:
 
 - Quantization-aware scaling(量化感知缩放): **automatically scaling** the gradients of tensors with **different** bit precisions, solve the problem of inconsistent gradient scales of tensors with different bit widths in the quantization graph, and make the training accuracy of the quantized model comparable to that of the floating-point model.
 - Sparse update(稀疏更新): **Selectively update** the weights of a portion of the layers in the network, **skip** the gradient calculations of less important layers and sub-tensors, thereby reducing memory usage and computational costs
-- Tiny Training Engine (TTE)(微型训练引擎): Includes redundant nodes in the reverse graph, such as gradient nodes that **freeze weights**, and **reorder operations** to achieve **in-place** updates.
+- Tiny Training Engine (TTE)(微型训练引擎): Builds the backward computation graph at compile time, **prunes redundant nodes** (such as gradient computations for **frozen weights**), and **reorders operations** to enable **in-place** updates and cut peak memory *(note: the original TTE paper's 256 KB SRAM experiments target vision models on microcontrollers, cited here as background for memory-constrained on-device training)*.
 - Contribution analysis(贡献分析): **Automatically determine** the sparse update scheme, that is, determine which **parameters (weights/biases)** contribute the most to downstream accuracy, so as to select which layers or parts of tensors should be updated under a limited memory budget.
 
 ​						Figure: Vote Distribution of different LLM deployment strategies in Personal LLM strategies
@@ -43,7 +43,7 @@ main concerns:
 
 
 
-**Latency** is the time it takes from the user inputting a request to the system starting to respond. It usually refers to the time from when the model receives the input text to when it starts generating the first output. We generally use TTFT (Time-to-First-Token) to measure this metric.
+**First-token latency (TTFT, Time-to-First-Token)** measures the time from when the system receives the user's input prompt to when the first output token arrives. *(By contrast, end-to-end request latency is measured from request submission until the final output token arrives.)*
 
 **Inference speed** refers to the speed at which the LLM makes an autoregression prediction of the next token based on all the previous tokens seen so far.
 
@@ -100,19 +100,9 @@ key model compression techniques: quantization, pruning(修剪), knowledge disti
 
 **Low-Rank Factorization (LRF)** is a technique utilized to decompose matrices into smaller components, significantly reducing computational complexity without substantially impacting model accuracy.
 
-## Hardware Acceleration and Deployment Strategies
-
-skip.
-
 ## Future Directions and Open Challenges
 
 ![image-on-device-4](/images/posts/image-on-device-4.png)
-
-
-
-### Data Security Techniques
-
-Skip
 
 ### Adaptive Edge-Cloud Collaboration(自适应边云协作)
 
@@ -134,14 +124,6 @@ Skip
 - Exploiting model sparsity.
 
 - Developing **energy-aware training and deployment strategies**, including energy-efficient algorithms and runtime optimizations (Bai et al., 2024). Explore adaptive parameter-efficient fine-tuning methods that balance security, energy efficiency, and performance on edge devices (He et al., 2024).
-
-### Hardware-Software Co-Design
-
-skip
-
-### Robustness and Reliability
-
-skip
 
 ### Scalability and Deployment Optimization
 

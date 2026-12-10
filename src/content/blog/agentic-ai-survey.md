@@ -19,11 +19,11 @@ tags:
 
 使用强化学习对整个服务器集群内部的VM进行重调度以减少碎片化。该重调度选在每天的闲时或者当前服务器状态无法满足一个新任务时。
 
-## Samoyeds: Accelerating MoE Models with Structured Sparsity Leveraging Sparse Tensor Cores 
+## Samoyeds: Accelerating MoE Models with Structured Sparsity Leveraging Sparse Tensor Cores
 
 ### 一、研究背景与挑战
 
-大语言模型已成为深度学习的核心范式。然而，随着模型规模的急剧扩张，尤其是参数量的爆炸式增长（如BERT-base的1.1亿参数 vs LLaMA3的4000亿参数），现有的AI基础设施面临着巨大的**计算与内存挑战**。硬件发展速度的有限性使得部署这些超大模型变得异常困难。
+大语言模型已成为深度学习的核心范式。然而，随着模型规模的急剧扩张，尤其是参数量的爆炸式增长（如 BERT-base 的 1.1 亿参数 vs **Llama 3.1 405B** 的 4050 亿参数——同发布系列还包含 8B 与 70B 型号），现有的 AI 基础设施面临着巨大的**计算与内存挑战**。硬件发展速度的有限性使得部署这些超大模型变得异常困难。
 
 在这一背景下，**混合专家模型（Mixture-of-Experts, MoE）** 作为一种新型架构被广泛采用。MoE通过“选择性激活”专家来提升模型的泛化能力和多任务处理能力，但其**多层专家结构**也带来了独特的**存储、带宽和计算资源需求**，进一步加剧了部署难度。
 
@@ -54,10 +54,12 @@ tags:
 
 ## FSMoE: A Flexible and Scalable Training System for Sparse Mixture-of-Experts Models
 
+*(论文：[arXiv:2501.10714](https://arxiv.org/abs/2501.10714))*
+
 ### 一、研究背景
 
 - **背景**：近年来，稀疏激活的MoE层在大语言模型中受到广泛关注。
-- **核心价值**：MoE可以在**几乎线性增加计算成本的情况下，大幅扩展模型规模**。
+- **核心价值**：MoE 可以在**训练计算成本呈次线性（sublinear）增长**的情况下，大幅扩展模型规模。
 
 - **MoE层结构**：多个专家（FFN） + 门控路由机制。
 - **两个层面的挑战**：
@@ -102,7 +104,7 @@ tags:
 
 - 建立**线性性能模型**，对 GEMM 计算、AlltoAll、AllGather、ReduceScatter、AllReduce 等操作进行建模。
 - 将调度问题形式化为**约束优化问题**，提出四类典型场景（Case1~Case4）并分别求解最优流水线度。
-- 使用**差分进化算法**优化梯度分割策略，实现全局最优调度。
+- 使用**差分进化算法**启发式搜索梯度分割策略，使整体任务调度达到**近似最优**（启发式进化搜索不构成全局最优保证）。
 
 4. **系统实现与易用性**
 
@@ -155,6 +157,8 @@ tags:
 
 ## CoServe: Efficient Collaboration-of-Experts (CoE) Model Inference with Limited Memory
 
+*(论文：[arXiv:2503.02354](https://arxiv.org/abs/2503.02354))*
+
 ### 一、研究背景
 
 - **起点**：以 GPT-4 为代表的**大模型（Monolithic Models）** 虽然强大，但训练和调优成本极高。
@@ -206,17 +210,17 @@ CoServe 是一个**完整的系统级解决方案**，它通过**离线分析**�
 
 目标：将使用相同专家的请求“凑”在一起处理，减少专家被来回加载/驱逐的次数。
 
-- **请求分配**：一个新请求到来时，系统会预测将其加入**哪个执行器（CPU/GPU）的队列**，能使**所有队列的总完成时间最短。这实现了跨队列的负载均衡。
-- **请求重排**：请求进入某个队列后，**会被插入到最后一个使用相同专家的请求后面**。这保证了依赖同一专家的请求在队列中连续排列。
+- **请求分配**：一个新请求到来时，系统会预测将其加入**哪个执行器（CPU/GPU）的队列**，能使**所有并行队列中最长队列的预计完成时间最短**，从而实现跨执行器的负载均衡。
+- **请求重排**：请求进入某个队列后，**在规定的重排窗口内**会被插入到最后一个使用相同专家的请求后面，使依赖同一专家的请求尽量连续排列。
 - **请求批处理分割**：根据当前可用内存和性能分析器给出的“最大高效批处理大小”，将连续队列分割成合适的批次进行推理。
 
 #### **技术二：依赖感知的专家管理**
 
 目标：当必须驱逐专家以腾出空间时，做出“伤害最小”的选择。
 
-- **两阶段驱逐策略：
-  - **阶段1：驱逐“无前驱依赖”的专家**。有些专家必须在其依赖的专家执行完后才会被用到，它们提前占用内存是一种浪费，优先驱逐它们。
-  - **阶段2：按“使用概率”驱逐**。如果阶段1后内存仍不足，则按照**离线阶段计算好的专家使用概率**，从低到高依次驱逐。这比LRU基于历史统计的预测准确得多。
+- **两阶段驱逐策略**：
+  - **阶段 1：优先驱逐前置专家尚未就绪的后继专家（按占用内存降序处理）**。这些后继专家必须等待其前置依赖专家执行完成后才会被用到，提前占用显存会造成浪费，因此优先驱逐。
+  - **阶段 2：按“使用概率”驱逐**。如果阶段 1 后内存仍不足，则按照**离线阶段计算好的专家使用概率**，从低到高依次驱逐。这比 LRU 基于历史统计的预测准确得多。
 
 #### **技术三：离线分析器与自适应内存管理**
 
@@ -231,6 +235,8 @@ CoServe 是一个**完整的系统级解决方案**，它通过**离线分析**�
   - **输出**：找到**吞吐量开始下降的拐点窗口**，从中选择一个值作为GPU上应常驻的专家数量。剩余内存则分配给推理中间结果。
 
 ## Klotski: Efficient Mixture-of-Expert Inference via Expert-Aware Multi-Batch Pipeline
+
+*(论文：[arXiv:2502.06888](https://arxiv.org/abs/2502.06888))*
 
 ### 一、研究背景
 
@@ -299,9 +305,9 @@ KLOTSKI是一个**面向MoE模型的高效推理引擎**，通过在资源受限
 
    a) **约束敏感的I/O-计算规划器（Constraint-Sensitive I/O-Compute Planner）**
 
-- 根据硬件环境（GPU/CPU/磁盘带宽、内存容量）和模型结构，动态规划最优的批次大小 n*n* 和计算顺序，以最小化气泡时间 Tb*T**b*。
+- 根据硬件环境（GPU/CPU/磁盘带宽、内存容量）和模型结构，动态规划每个批次组（batch group）包含的最优**批次数 $n$**（区别于单批的 batch size，论文 §7 与 §9.7 分别考察了这两个变量）和计算顺序，以最小化气泡时间 $T_b$。
 
-- 通过解一组不等式（如公式7）确定最小的 n*n*，使得计算时间能覆盖I/O时间。
+- 通过求解一组不等式（如论文 §7 公式 7）确定最小的批次数 $n$，使得计算时间能覆盖 I/O 时间。
 
   b) **相关性感知的专家预取器（Correlation-Aware Expert Prefetcher）**
 
@@ -315,9 +321,11 @@ KLOTSKI是一个**面向MoE模型的高效推理引擎**，通过在资源受限
 
 - 优先将专家参数放在CPU内存中，利用其较高带宽实现快速加载。
 
-# arkiv
+# arXiv 与近期录用论文
 
 ## PC-Agent: A Hierarchical Multi-Agent Collaboration Framework for Complex Task Automation on PC
+
+*(预印本：[arXiv:2502.14282](https://arxiv.org/abs/2502.14282))*
 
 ### 一、研究背景
 
@@ -380,7 +388,9 @@ KLOTSKI是一个**面向MoE模型的高效推理引擎**，通过在资源受限
 - 引入**Reflection Agent（RA）**，在执行每一步后检查屏幕变化，判断操作是否正确。
 - 若出错，及时反馈给DA和PA，实现**动态纠错和调整**。
 
-## MAPoRL2: Multi-Agent Post-co-training for collaborative LLMs with Reinforcement Learning
+## MAPoRL: Multi-Agent Post-co-training for Collaborative LLMs with Reinforcement Learning (ACL '25 Long)
+
+*(正式发表：[ACL 2025 Long](https://aclanthology.org/2025.acl-long.1459/) · 预印本：[arXiv:2502.18439](https://arxiv.org/abs/2502.18439))*
 
 ### 一、研究背景与机遇
 
@@ -408,7 +418,9 @@ KLOTSKI是一个**面向MoE模型的高效推理引擎**，通过在资源受限
   2. 每个智能体的目标是最大化自己的累积奖励（价值函数）。
   3. 通过设计特定的奖励机制，鼓励有效的互动，并对协作失败施加惩罚，从而引导LLM产生更协同、更高效的行为。
 
-## OWL: Optimized Workforce Learning for General Multi-Agent Assistance in Real-World Task Automation(NeurIPS'2025 accept)
+## OWL: Optimized Workforce Learning for General Multi-Agent Assistance in Real-World Task Automation (NeurIPS '25)
+
+*(预印本：[arXiv:2505.23885](https://arxiv.org/abs/2505.23885))*
 
 ### 一、研究背景
 
@@ -456,7 +468,9 @@ KLOTSKI是一个**面向MoE模型的高效推理引擎**，通过在资源受限
 - 通过 RL 增强 planner 在看不到标注或跨域情形下的策略选择能力，减少对任务特定示例的依赖。
 - 避免将整个系统（包含工具调用细节）一起微调，从而降低对具体工具/环境的耦合。
 
-## Multi-Agent Design: Optimizing Agents with Better Prompts and Topologies（ICML '25 reject）
+## Multi-Agent Design: Optimizing Agents with Better Prompts and Topologies (ICLR '26)
+
+*(正式发表：[ICLR 2026](https://research.google/pubs/multi-agent-design-optimizing-agents-with-better-prompts-and-topologies/) · 预印本：[arXiv:2502.02533](https://arxiv.org/abs/2502.02533)；早期版本曾投稿 ICML '25)*
 
 ### 一、 研究背景
 
@@ -498,7 +512,9 @@ KLOTSKI是一个**面向MoE模型的高效推理引擎**，通过在资源受限
    - **阶段二（工作流拓扑优化）**：在修剪后的拓扑空间中，基于优化好的智能体模块，搜索最优协作结构。
    - **阶段三（工作流级提示优化）**：在找到的最优拓扑上，进行全局的提示词微调，以优化智能体间的协同。
 
-## Multi-agent Architecture Search via Agentic Supernet(ICML '25 Oral)
+## Multi-agent Architecture Search via Agentic Supernet (ICML '25 Oral)
+
+*(正式发表：[ICML 2025](https://icml.cc/virtual/2025/poster/44335) · 预印本：[arXiv:2502.04180](https://arxiv.org/abs/2502.04180))*
 
 ### 一、研究背景
 
@@ -573,14 +589,16 @@ KLOTSKI是一个**面向MoE模型的高效推理引擎**，通过在资源受限
   - 针对不同查询，采样出**性能满意且资源合适**的多智能体系统。
   - 实现**任务定制化的集体智能**。
 
-## MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework(ICML '24 Oral)
+## MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework (ICLR '24 Oral)
+
+*(正式发表：[ICLR 2024 Oral](https://iclr.cc/virtual/2024/oral/19756) · 预印本：[arXiv:2308.00352](https://arxiv.org/abs/2308.00352))*
 
 ### 一、研究背景与机遇
 
 **大语言模型与自主智能体的兴起**：
 
 - LLM 驱动的自主智能体显示出模拟和增强人类工作流程的巨大潜力，特别是在自动化编程与任务协作方面。
-- 现有系统（如 [24, 25, 26, 27, 28] 等）已能完成简单的对话与任务，但在面对**复杂、结构化、需深度协作**的问题时表现不足。
+- 现有早期多智能体对话系统（如 AutoGen、CAMEL 等）已能完成简单的对话与任务，但在面对**复杂、结构化、需深度协作**的问题时表现不足。
 
 ### 二、现有系统的核心问题
 
@@ -631,7 +649,9 @@ KLOTSKI是一个**面向MoE模型的高效推理引擎**，通过在资源受限
 - 不同于“元学习”或“学会学习”，MetaGPT 强调“**通过编程来实现编程**”，即通过智能体协作自动完成从需求到代码的全流程。
 - 与之类似的工作包括 CodeBERT、CodeLlama 等，但 MetaGPT 更强调**多角色、结构化、流程化**的协作。
 
-## Comet: Fine-grained Computation-communication Overlapping for Mixture-of-Experts(MLSys '25)
+## Comet: Fine-grained Computation-communication Overlapping for Mixture-of-Experts (MLSys '25)
+
+*(预印本：[arXiv:2502.19811](https://arxiv.org/abs/2502.19811))*
 
 ### 一、研究背景与动机
 
@@ -644,7 +664,7 @@ KLOTSKI是一个**面向MoE模型的高效推理引擎**，通过在资源受限
 2. **Mixture-of-Experts（MoE）的引入**
 
 - MoE 是一种**稀疏模型架构**，通过激活部分参数来处理每个输入，从而在保持计算成本不变的前提下，支持万亿参数规模的模型。
-- 例如，Mixtral 8×7B 模型有 **450亿参数**，但运行时仅激活 **140亿参数**。
+- 例如，按 Mistral AI 官方发布说明，Mixtral 8×7B 模型约有 **467 亿总参数**，每 Token 运行时仅激活约 **129 亿参数**（部分文献中亦常粗略估算为 450 亿 / 140 亿）。
 - MoE 已成为扩展大模型规模的**关键架构**。
 
 ### 二、分布式MoE的通信瓶颈

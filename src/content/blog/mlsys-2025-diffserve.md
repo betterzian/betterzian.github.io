@@ -1,7 +1,7 @@
 ---
 title: "DiffServe: Efficiently Serving Text-to-Image Diffusion Models with Query-Aware Model Scaling"
 date: 2025-11-22
-description: "MLSys 2025 论文精读：探讨文本生成图像扩散模型的查询感知级联路由与混合精度/资源分配调度系统。"
+description: "MLSys 2025 论文精读：探讨文本生成图像扩散模型的查询感知模型级联、批处理与 GPU 资源分配调度系统。"
 series: "MLSys 2025"
 lang: "zh"
 tags:
@@ -114,9 +114,8 @@ including paper: [DiffServe: Efficiently Serving Text-to-Image Diffusion Models 
 
 #### a) 响应质量模型
 
-- 响应质量主要由 **置信度阈值 `t`** 决定。
-- **直观关系**：阈值 `t` 越高，系统整体质量越高。
-- 在优化问题中，**目标是最大化 `t`**，这直接等价于在给定约束下追求尽可能高的质量。
+- 响应质量主要由 **置信度阈值 `t`** 调控。
+- **调度代理目标**：在 MILP 优化问题中，系统将**最大化阈值 `t`** 作为响应质量的代理目标，以在满足约束的前提下尽可能多地调用重模型（注意：如前文挑战一及论文图 1(a)、§2.1 所示，继续增加转给重模型的请求有时反而会使 FID 变差，因此最大化 `t` 是便于求解的调度代理目标，不能直接宣称严格等价于全局最优 FID）。
 
 #### b) 延迟约束
 
@@ -163,7 +162,7 @@ including paper: [DiffServe: Efficiently Serving Text-to-Image Diffusion Models 
   - `t`：连续变量，表示置信度阈值。
 - **目标函数**：
   `max t`
-  在满足所有约束的前提下，最大化置信度阈值。这直接对应于**最大化系统的响应质量**。
+  在满足所有约束的前提下最大化置信度阈值，作为提升系统整体响应质量的调度代理目标。
 - **约束条件**：
   就是上面描述的延迟约束和吞吐量约束。
 
@@ -194,9 +193,9 @@ FID 的核心思想是：**“如果两张图片在视觉上相似，那么它�
    - 对于真实图片的特征集合，计算其**均值向量（$\mu_r$）** 和**协方差矩阵（$\Sigma_r$）**。
    - 对于生成图片的特征集合，计算其**均值向量（$\mu_g$）** 和**协方差矩阵（$\Sigma_g$）**。
 
-4. **计算 Fréchet 距离**：
+4. **计算平方 Fréchet 距离**：
 
-   - 使用计算出的统计量，计算两个多元高斯分布之间的 **Fréchet 距离**，也称为 Wasserstein-2 距离。
+   - 使用计算出的统计量，计算两个拟合多元高斯分布之间的**平方 Fréchet 距离**，即**平方 Wasserstein-2 距离（$W_2^2$）**。
 
    - 具体的计算公式如下：$\text{FID} = \lVert\mu_r - \mu_g\rVert^2 + \text{Tr}(\Sigma_r + \Sigma_g - 2(\Sigma_r \Sigma_g)^{1/2})$
 

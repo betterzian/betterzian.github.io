@@ -9,33 +9,33 @@ tags:
   - "Minimax"
 ---
 
-including: Repeated Games
+including: Zero-Sum Games
 
-Zero-sum Games（零和博弈）
+Zero-Sum Games（零和博弈）
 =====
 
-## Compuitation of Nash Equilibira of a Game
+## Computation of Nash Equilibria of a Game
 
-Depend on the class of games being considered
+Depends on the class of games being considered:
 
-- compute the Nash equilibria of **simple games(two-player two-action game)**
-- Linear programing solution for **simple two-player, zero-sum normal-form games**
-- The Lemke-Howson algorithm for **general-sum normal-form games**
+- Direct indifference equations for **simple games (two-player two-action games)**
+- Linear programming solution for **two-player, finite, zero-sum normal-form games**
+- The Lemke–Howson algorithm for **two-player, finite, general-sum (bimatrix) normal-form games**
 
-## Nash's THeorem
+## Nash's Theorem
 
-Every finite game(finite number of players, finitenumber of pure strategies) has at least one mixed-strategy Nash equilibirum.
+Every finite game (finite number of players, finite number of pure strategies) has at least one mixed-strategy Nash equilibrium.
 
-## Minimax THeorem
+## Minimax Theorem
 
-For every two-person, zero-sum game with finitely many pure strategies, there exist a mixed strategy for each player and a value V such that:
+For every two-person, zero-sum game with finitely many pure strategies, there exist a mixed strategy for each player and a value $V$ such that:
 
-- Given player 2's strategy, the best possible payoff for player 1 is V.
-- Given player 1's strategy, the best possible payoff for player 2 is -V.
+- Given player 2's strategy, the best possible payoff for player 1 is $V$.
+- Given player 1's strategy, the best possible payoff for player 2 is $-V$.
 
 The existence of strategies part is a special case of Nash's theorem, and a precursor to it.
 
- It's called "minimax" because the players get this value by pursuing a strategy that tries to minimize the maximum payoff of the other player.
+It is called "minimax" because each player achieves this value by pursuing a strategy that minimizes the maximum payoff of the other player.
 
 ## Computing Nash Equilibria : 2-person, Zero-Sum Games
 
@@ -43,6 +43,4 @@ The existence of strategies part is a special case of Nash's theorem, and a prec
 
 ![image-zero1](/images/posts/image-zero1.png)
 
-Let $x_1$ denote the probability that player 1 plays action row1, then player 1 chooses row2 with probability $1-x_1$. So, the outcome that player 2 would get when he chooses col1 is $2x_1-3(1-x_1)$, when he choose col2, the outcome becomes $4(1-x_1)-3x_1$. If player 2 wants to get a higher value, $2x_1-3(1-x_1)$ must be equal to $4(1-x_1)-3x_1$, therefore $4(1-x_1)-3x_1 = 2x_1-3(1-x_1) \rightarrow 13x_1=7 \rightarrow x_1=\frac{7}{13}$. The computation of player 2 is similar to the computation before.
-
-## Nash equilibria for zero-sum games in polynomial time
+Let $x_1$ denote the probability that player 1 plays action `row 1`, then player 1 chooses `row 2` with probability $1-x_1$. The expected payoff that player 2 gets when choosing `col 1` is $2x_1 - 3(1-x_1) = 5x_1 - 3$, and when choosing `col 2` is $4(1-x_1) - 3x_1 = 4 - 7x_1$. At a mixed-strategy Nash equilibrium, player 2 must be indifferent between `col 1` and `col 2`, so $4 - 7x_1 = 5x_1 - 3 \implies 12x_1 = 7 \implies x_1 = \frac{7}{12}$. By symmetry, player 2 also chooses `col 1` with probability $\frac{7}{12}$. Substituting back gives the game value $V = \frac{1}{12}$ for player 1 and $-V = -\frac{1}{12}$ for player 2.

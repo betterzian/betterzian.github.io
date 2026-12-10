@@ -99,7 +99,7 @@ $C_{P,c}(nQ, len) = nQ \cdot \text{Pad}(TS_c, \text{min}(len, TS_c)) \cdot d$
 
 #### d) 综合填充开销
 
-$C_P(nQ, len) = α \cdot C_{P,q}(nQ, len) + β \cdot C_{P,kv}(nQ, len)$
+$C_P(nQ, len) = \alpha \cdot C_{P,q}(nQ, len) + \beta \cdot C_{P,c}(nQ, len)$
 
 **解释**：
 
@@ -221,21 +221,21 @@ FastTree 内核的根本转变在于：**为一个“上下文-查询组”启�
 
 - **场景**：一批处理（Batch）中同时处理多个用户请求。
 - **问题**：每个请求的输入提示（Prompt）长度和需要生成的输出（Output）长度差异巨大。
-- **例子**：一批处理32个请求。其中31个请求生成了10个令牌就完成了，但第32个请求需要生成200个令牌。系统必须等待这个最慢的请求完成，才能释放资源处理下一批。这个**200令牌的请求就是“长尾”**。
+- **例子（静态批处理前提）**：在**静态批处理（Static Batching）**模式下，一批同时处理 32 个请求。其中 31 个请求生成了 10 个令牌就完成了，但第 32 个请求需要生成 200 个令牌。系统必须等待这个最慢的请求完成，才能释放整个批次去处理下一批，这个 **200 令牌的请求就是“长尾”**。（而在连续批处理 Continuous Batching 下，已完成的请求可在迭代之间及时移出并接纳新请求。）
 
 ## Online SoftMax Technology
 
-### Navie SoftMax
+### Naive SoftMax
 
-原始**softmax**的公式如下所示，假设有一个数组$\textbf{z}=[z_1,z_2,\dots,z_K]$, 需要先对数组$\textbf{z}$遍历一次，求指数和**sum**，然后再遍历一次，求数组单个元素的指数跟**sum**的商，最终完成对整个数组$\textbf{z}$的**softmax**操作。在整个过程中，访存的开销是: 2次load和一次store。公式为：
+原始 **softmax** 的公式如下所示，假设有一个数组 $\textbf{z}=[z_1,z_2,\dots,z_K]$，需要先对数组 $\textbf{z}$ 遍历一次，求指数和 **sum**，然后再遍历一次，求数组单个元素的指数跟 **sum** 的商，最终完成对整个数组 $\textbf{z}$ 的 **softmax** 操作。在整个过程中，访存的开销是：2 次 load 和 1 次 store。公式为：
 
 $\text{SoftMax}(z_i) = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}$
 
 ### Safe SoftMax
 
-由于在实际的计算中，指数计算**exp**存在不稳定性，比如数值容易溢出，超过一定范围计算精度会下降等问题。因此在实际使用中，往往用**safe softmax**更好，**safe softmax**的计算是在**navie softmax**的基础之上将数组$\textbf{z}=[z_1,z_2,\dots,z_K]$每个元素减去数组的最大值**max**之后，再做**softmax**，在这个过程中，首先需要遍历一遍数组，求最大值**max**，然后在遍历一遍数组，求每个元素减去**max**之后的指数和**sum**，最后遍历一次数组求每个元素减去**max**之后的指数跟**sum**的商。整个计算过程的开销为: 3次load和1一次store。关于**safe softmax**的公式如下所示:
+由于在实际的计算中，指数计算 **exp** 存在不稳定性，比如数值容易溢出、超过一定范围计算精度会下降等问题。因此在实际使用中，往往用 **safe softmax** 更好。**safe softmax** 是在 **naive softmax** 的基础上将数组 $\textbf{z}=[z_1,z_2,\dots,z_K]$ 的每个元素减去数组最大值 $m = \max_{k=1}^{K} z_k$ 之后再取指数做 **softmax**：首先遍历一遍数组求最大值 $m$，再遍历一遍数组求各元素减去 $m$ 后的指数和，最后遍历一次数组求比值。整个计算过程的开销为：3 次 load 和 1 次 store。公式为：
 
-$\text{SoftMax}(z_i) = \frac{e^{z_i - \max_{k=1}^{K} z_k}}{\sum_{j=1}^{K}( e^{x_j} - \max_{k=1}^{K}z_k)}$
+$\text{SoftMax}(z_i) = \frac{e^{z_i - m}}{\sum_{j=1}^{K} e^{z_j - m}}, \qquad m = \max_{k=1}^{K} z_k$
 
 ### Online Softmax
 

@@ -177,14 +177,14 @@ V4.1 Flash 采用受 YoCo 启发的 **CED（因果编码器—解码器）+ CSA2
 
 理想前提很快会撞现实墙：① **正交容量天花板**（128 维最多塞 128 个正交键，超了必串扰）；② **只加不减**（万字前废话清不出去且数值爆炸）；③ **无 Softmax 聚焦**（几千个 0.01 噪声淹没信号）。
 
-因此现代工业模型（KDA / Gated DeltaNet）打上了三记硬核补丁：
+因此现代工业模型（KDA / Gated DeltaNet）打上了三记硬核补丁（先令衰减后状态 $\bar{S}_{t-1} = D_t S_{t-1}$）：
 
 $$
-S_t = \underbrace{\alpha_t S_{t-1}}_{\text{补丁 1：衰减门遗忘}} + \underbrace{\beta_t k_t \left(v_t^\top - k_t^\top S_{t-1}\right)}_{\text{补丁 2：Delta 误差精准覆写}}
+\bar{S}_{t-1} = D_t S_{t-1}, \qquad S_t = \underbrace{\bar{S}_{t-1}}_{\text{补丁 1：先对旧状态施加衰减门}} + \underbrace{\beta_t k_t \left(v_t^\top - k_t^\top \bar{S}_{t-1}\right)}_{\text{补丁 2：基于衰减后状态的 Delta 误差精准覆写}}
 $$
 
-- **补丁 1（衰减门 $\alpha_t$）**：逐步淘汰过时旧键，给新信息腾出近似正交的空间。
-- **补丁 2（Delta 误差修正）**：写入前先拿 $k_t$ 查旧账 $k_t^\top S_{t-1}$，只把与目标 $v_t^\top$ 的**差值（Delta）**写进去——数学上等价于在序列维做**在线梯度下降（Test-Time Training / 增量最小二乘）**，即便 $k$ 高度非正交也能动态抵消串扰！
+- **补丁 1（衰减门 $D_t$）**：先对旧状态 $S_{t-1}$ 做衰减得到 $\bar{S}_{t-1} = D_t S_{t-1}$，逐步淘汰过时旧键、给新信息腾出近似正交的空间。在 **Gated DeltaNet** 中，$D_t = \alpha_t I$ 是标量衰减门乘单位阵；在 **Kimi Linear / KDA** 中，$D_t = \operatorname{Diag}(\boldsymbol{\alpha}_t)$ 是逐通道衰减门构成的对角阵。
+- **补丁 2（Delta 误差修正）**：写入前必须拿 $k_t$ 查询**衰减后的旧态** $k_t^\top \bar{S}_{t-1}$（若误用未衰减的 $S_{t-1}$，在存在衰减时会得到错误结果），只把与目标 $v_t^\top$ 的**差值（Delta）**按步长 $\beta_t$ 写进去（等价写作 $S_t = (I - \beta_t k_t k_t^\top) D_t S_{t-1} + \beta_t k_t v_t^\top$）——数学上等价于在序列维做**在线梯度下降（Test-Time Training / 增量最小二乘）**，即便 $k$ 高度非正交也能动态抵消串扰！
 - **补丁 3（绝不单打独斗，走混合架构）**：信息论决定固定矩阵不可能无损装下百万 Token，因此工业界用 **3:1 混合架构**（Kimi K3 = 69 层 KDA + 24 层 MLA；Qwen3.6 = 30 层线性 + 10 层全注意力）兜底精确检索。
 
 ### 3. 硬核追问：为什么不做 `128 → 1024` 升维来给状态矩阵扩容？

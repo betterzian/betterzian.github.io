@@ -164,11 +164,20 @@ export const SITE_CONFIG = {
       link: '/publications/',
     },
     {
+      date: '2026.10',
+      category: 'paper',
+      text: {
+        en: 'Co-authored paper DRCSW published (Early Access) in IEEE Transactions on Services Computing (TSC).',
+        zh: '合作论文 DRCSW 在线发表（Early Access）于 IEEE Transactions on Services Computing (TSC)。',
+      },
+      link: '/publications/',
+    },
+    {
       date: '2026.01',
       category: 'paper',
       text: {
-        en: 'DRCSW accepted in IEEE Transactions on Services Computing (TSC); OneMore preprint released on SSRN.',
-        zh: '合作论文 DRCSW 发表在 IEEE Transactions on Services Computing (TSC)，一作论文 OneMore 预印本上线 SSRN。',
+        en: 'First-author preprint OneMore released on SSRN (SSRN 6082210) with open-source code.',
+        zh: '一作论文 OneMore 预印本上线 SSRN（SSRN 6082210）并开源代码。',
       },
       link: '/publications/',
     },

@@ -71,7 +71,7 @@ export const PUBLICATIONS: Publication[] = [
     ],
     category: 'journals',
     year: 2026,
-    date: '2026-01',
+    date: '2026-10',
     venue: 'IEEE Transactions on Services Computing (Early Access), 2026 (CCF-A)',
     venueShort: 'IEEE TSC 2026',
     doi: '10.1109/TSC.2026.3746319',
@@ -80,9 +80,9 @@ export const PUBLICATIONS: Publication[] = [
     featured: true,
     tags: ['Serverless', 'Reinforcement Learning', 'Feedback Control', 'SLO'],
     abstract:
-      'Serverless workflow applications often involve conditional branches whose execution paths are revealed progressively at runtime, while per-function memory configurations form an exponentially growing search space. DRCSW (evolved from our earlier PAMC manuscript) tracks uncertain invocation paths online, employs reinforcement learning to optimize cost-aware per-function resource configurations, and integrates a two-stage feedback controller to strictly bound end-to-end SLO violation rates.',
+      'Serverless workflow applications often involve conditional branches whose execution paths are revealed progressively at runtime, while per-function memory configurations form an exponentially growing search space. DRCSW (evolved from our earlier PAMC manuscript) tracks uncertain invocation paths online, employs reinforcement learning for cost-aware per-function resource configuration, and integrates a two-stage feedback controller where an integral controller adjusts training rewards and a proportional controller provides runtime correction. Simulation experiments show that DRCSW reduces user cost while keeping the end-to-end SLO violation rate close to the target.',
     summaryZh:
-      '原 PAMC 工作的正式期刊版本，发表于 CCF-A 期刊 IEEE TSC：针对含不确定条件分支的 Serverless 工作流，融合强化学习与两阶段反馈控制实现在线资源配置，在满足端到端 SLO 违约率约束下显著降低运行成本。',
+      '原 PAMC 工作的正式期刊版本，发表于 CCF-A 期刊 IEEE TSC：针对含不确定条件分支的 Serverless 工作流，融合强化学习与两阶段反馈控制（积分控制器调整训练奖励、比例控制器在运行时纠偏）实现在线资源配置；仿真实验表明该方法在将端到端 SLO 违约率维持在目标值附近的同时有效降低了用户成本。',
     bibtex: `@article{zhang2026drcsw,
   title={DRCSW: Serverless Resource Configuration for Workflows With Uncertainty Using Reinforcement Learning and Feedback Control},
   author={Zhang, Jinquan and Yuan, Zian and Lei, Yamin and Li, Yibo and Chen, Long and Li, Xiaoping},
