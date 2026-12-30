@@ -2,165 +2,130 @@
 title: "Pure Strategy and Mixed Strategy（纯策略与混合策略）"
 date: 2024-10-01
 description: "Notes on strategic-form games, dominant strategies, pure and mixed Nash equilibria, and coordination games."
+category: "理论基础"
+subcategory: "博弈论"
 series: "Game Theory"
 lang: "en"
 tags:
-  - "Game Theory"
   - "Nash Equilibrium"
+  - "Dominant Strategy"
+  - "Mixed Strategy"
 ---
 
-including: Pure Strategy and Mixed Strategy
+> **Overview**: Foundations of strategic-form (normal-form) games—rationality assumptions, dominant strategies (Prisoner's Dilemma), best responses, pure-strategy Nash equilibrium and coordination games, mixed-strategy Nash equilibrium (Matching Pennies & Nash's Existence Theorem), and the Cournot oligopoly application.
 
-Game Theory（博弈论）
-=====
+---
 
-study  on the situation on which multiple participants interact or affect on each other's outcome.
+## 1. Foundations of Strategic-Form Games
 
-***Assumptions:***
+Game theory studies situations in which multiple interacting participants affect one another's outcomes. Classical non-cooperative game theory begins with three standard assumptions:
 
-- The payoff for a player should capture all rewards
+- A player's payoff captures all relevant rewards;
+- Players know all possible strategies and payoffs of other players (common knowledge—not always true in practice);
+- Players are **rational**: each tries to maximize their own payoff and succeeds in selecting an optimal strategy.
 
-- Players know all possible strategies and payoffs to other players (not always true)
+---
 
-- Players are rational
-  - Try to maximum their own payoff.
-  - succeed in picking the optimal strategy.
+## 2. Pure Strategy（纯策略）
 
+### 1. Dominant Strategies (Prisoner's Dilemma)
 
-
-## Pure strategy（纯策略）
-
-### Situation in which players have a dominant strategy
-
-***Example:*** The prisoner's dilemma:
-
-- if neither confesses, both get 1year sentence
-- if one confesses, other person get 10 years
-- if both confess, 4 years in prison each.
+In the **Prisoner's Dilemma**:
+- If neither confesses, both receive a 1-year sentence;
+- If one confesses, the other gets 10 years (and the confessor goes free);
+- If both confess, each gets 4 years.
 
 ![image-pure1](/images/posts/image-pure1.png)
 
-***Behavior:***
+- Each player has a **strictly dominant strategy** (**confess**): no matter what the partner does, confessing strictly dominates not confessing—even though both would be better off if neither confessed.
 
-- Each player has a strictly dominant strategy. (**confess**)
+**Formal best-response definitions** (player 1 plays $S$, player 2 plays $T$, payoff to player $i$ is $P_i(S, T)$):
+- $S$ is a **best response** to $T$ for player 1 if $P_1(S, T) \ge P_1(S', T)$ for all strategies $S'$ of player 1.
+- $S$ is a **strict best response** to $T$ if $P_1(S, T) > P_1(S', T)$ for all $S' \neq S$.
 
-- not matter what your parter does, you should insist on **confessing**.
-- but both could be better off.(**not confess**)
-
-***Formal definition:***
-
-- Player 1 chooses strategy $S$.
-
-- Player 2 chooses strategy $T$.
-- Payoff to player $i$ given $S$,$T$ is $P_i(S,T)$
-- ***Def:*** $S$ is a **best response** to $T$ for player 1 if $P_1(S,T) \geq P_1(S',T)$ for all strategies $S'$ of player 1.
-- $S$ is a **strict best response** to $T$ when $P_1(S,T) > P_1(S',T)$ for all other strategies $S' \neq S$ of player 1.
-
-
-
-### Situation in which players don't have a dominant strategy
+### 2. Games Without Dominant Strategies
 
 ![image-pure2](/images/posts/image-pure2.png)
 
-Player 1's A is the best response to player 2's A.
+In the matrix above, player 1's best response to player 2's `A`, `B`, or `C` is `A`, `B`, or `C`, respectively—no single strategy dominates across all columns.
 
-Player 1's B is the best response to player 2's B.
+### 3. Nash Equilibrium（纳什均衡）
 
-Player 1's C is the best response to player 2's C.
+A strategy pair $(S, T)$ is a **Nash equilibrium** if $S$ is a best response to $T$ and $T$ is a best response to $S$:
+- No player can gain by **unilaterally** deviating to an alternative strategy;
+- A Nash equilibrium is not guaranteed to be unique in general; many games admit multiple equilibria.
 
+### 4. Coordination Games & General $n$-Player Normal Form
 
-
-### Equilibrium concept（纳什均衡）
-
-***Def:*** For strategy $S$ by player 1 and $T$ by player 2, the pair $(S,T)$ is a Nash equilibrium if $S$ is a best response to $T$, and $T$ is a best response to $S$. 
-
-- No player wants to unilaterally (done only by one player) deviate to an alternative strategy.
-
-- A Nash equilibrium is not guaranteed to be unique in general; many games admit multiple Nash equilibria.
-
-
-
-### Coordination game (协调博弈)
-
-***Def:*** Players gain higher payoffs when they coordinate on compatible actions (payoffs need not be identical across players—for example, in the *Battle of the Sexes*, both players prefer to coordinate, yet each prefers a different coordinated outcome).
+In a **coordination game（协调博弈）**, players obtain higher payoffs when coordinating on compatible actions (payoffs need not be identical—e.g., in *Battle of the Sexes*, both prefer to coordinate yet each prefers a different coordinated outcome).
 
 ![image-coordination](/images/posts/image-coordination.png)
 
-both powerpoint or both keynote are Nash equilibrium.
+Both `(PowerPoint, PowerPoint)` and `(Keynote, Keynote)` are Nash equilibria, illustrating **multiple Nash equilibria**.
 
-Coordination game has **multiple Nash equilibria**. 
+**General $n$-player normal-form game** $G = \{S_1, \dots, S_n;\, u_1, \dots, u_n\}$:
+- **Players**: indexed by $i \in \{1, \dots, n\}$;
+- **Strategy spaces**: $S_i$ for each player $i$, with joint strategy profile $(s_1, \dots, s_n)$;
+- **Utilities**: $u_i(s_1, \dots, s_n)$ for each player $i$.
 
-***Def:*** A game consists of three things.
+A dominant strategy $s_i'$ satisfies:
 
-- A set of **players** that Indexed by $i$, where $i \in \{1,\dots,n\}$.
-- Each player has set of options how to behave called **strategies** , let $S_i$ denote the set of strategies available to player $i$ and let $s_i \in S_i$ denote an arbitrary member of this set.
-  - $(s_1,s_2,\dots,s_n)$ denotes a combination of strategies.
--  For each choice of strategies, each player receives a **payoff** from the game. Let $u_i(s_1,\dots,s_n)$ be the payoff to player $i$ if the players choose the strategies.
+$$
+u_i(s_1, \dots, s_{i-1}, s_i', \dots, s_n) \ge u_i(s_1, \dots, s_{i-1}, s_i'', \dots, s_n)
+$$
 
-Thus, an $n$-player game is specified by the players' strategy spaces and utility functions $(u_1,\dots,u_n)$:
+A strategy profile $(s_1^*, \dots, s_n^*)$ is a **Nash equilibrium** if for every player $i$:
 
-$$G=\{S_1,\dots,S_n;u_1,\dots,u_n\}$$
+$$
+s_i^* \in \arg\max_{a \in S_i} u_i(s_1^*, \dots, s_{i-1}^*, a, s_{i+1}^*, \dots, s_n^*) = \arg\max_{a \in S_i} u_i(a, s_{-i}^*)
+$$
 
-The dominant strategy is said to dominate all other strategies.
-$$u_i(s_1,\dots,s_{i-1},s_i^{'},\dots,s_n)\geq u_i(s_1,\dots,s_{i-1},s^{''}_i,\dots,s_n)$$
+---
 
-The strategy profile $(s_1^*,\dots,s_n^*)$ is a **Nash equilibrium** if for every player $i$:
+## 3. Mixed Strategies（混合策略）
 
-$$s_i^* \in \arg\max_{a \in S_i} u_i(s_1^*,\dots,s_{i-1}^*, a, s_{i+1}^*,\dots,s_n^*) = \arg\max_{a \in S_i} u_i(a, s_{-i}^*)$$
-
-
-
-## Mixed strategies（混合策略）
-
-***Example:*** **zero-sum** game in which has no equilibrium in the pure strategy space.
+Consider a two-player **zero-sum** game (Matching Pennies) with **no pure-strategy Nash equilibrium** (see also [Zero-Sum Games](../zero-sum-games/)):
 
 ![image-mixed1](/images/posts/image-mixed1.png)
 
-**KEY:** Choose a probability you will choose H instead of choosing H or T directly.
+Instead of picking `H` or `T` deterministically, each player randomizes over actions, so payoffs become **expected values**.
 
-​	Therefore, payoff is an expected value.
+Suppose player 2 plays `H` with probability $q$ and `T` with probability $1 - q$:
+- If player 1 plays `H`: expected payoff is $(-1)q + (+1)(1 - q) = 1 - 2q$;
+- If player 1 plays `T`: expected payoff is $(+1)q + (-1)(1 - q) = 2q - 1$.
 
-Suppose player 1 evaluates pure strategies:
+If $1 - 2q \neq 2q - 1$, player 1 has a unique pure best response to $q$, which cannot form an equilibrium since player 2 would then have a profitable deviation. Thus any mixed-strategy Nash equilibrium requires indifference: $1 - 2q = 2q - 1 \implies q = 0.5$.
 
-- Player 2 meanwhile chooses H with probability $q$ (and T with probability $1-q$).
-- If player 1 chooses H, he gets a payoff of $-1$ with probability $q$ and $+1$ with probability $1-q$.
-- If player 1 chooses T, he gets a payoff of $-1$ with probability $1-q$ and $+1$ with probability $q$.
+### Formal Mixed-Strategy Nash Equilibrium & Nash's Theorem
 
-Then, pick H: expect **1-2q**, pick T: expect **2q-1**.
+- **Mixed-strategy Nash equilibrium**: A profile of probability distributions such that each player's distribution is a best response to the others'.
+- **Nash's Theorem**: Every **finite** game (finitely many players, each with finitely many pure strategies) has at least one mixed-strategy Nash equilibrium.
+- **Measure-theoretic notation**: Let $\Sigma_i$ be the set of probability measures over $S_i$, $\sigma_i \in \Sigma_i$ player $i$'s mixed strategy, $\sigma \in \Sigma = \prod_{i \in I} \Sigma_i$, and $\sigma_{-i} \in \Sigma_{-i} = \prod_{j \neq i} \Sigma_j$. Under expected utility theory:
 
-***Def:*** Nash equilibrium for mixed strategies.
+$$
+u_i(\sigma) = \int_S u_i(s)\, d\sigma(s)
+$$
 
-- A pair of strategies (now probability distributions) such that each is a best response to the other.
-- Thm (Nash): Every **finite** game (finitely many players, each with finitely many pure strategies) has at least one mixed-strategy Nash equilibrium.
+---
 
-If **1-2q** $\neq$ **2q-1**, player 1 has a unique pure-strategy best response to player 2's strategy $q$, which cannot be part of a Nash equilibrium because player 2 would then have a profitable deviation.
-So we must have **1-2q** $=$ **2q-1** in any Nash equilibrium, which gives $q=0.5$.
+## 4. Application: Cournot Model of Oligopoly (Duopoly when $n = 2$)
 
-### Nash equilibrium
+*(Also archived as a dedicated note with extended links to potential games in [Cournot Model of Oligopoly / Duopoly](../cournot-model-of-duopoly/).)*
 
-Let $S_i$ denote the set of all strategies for player $i$, let $\Sigma_i$ denote the set of probability measures over the pure strategy set $S_i$. Use $\sigma_i \in \Sigma_i$ to denote the mixed strategy of player $i$. Then use $\sigma\in\Sigma=\prod_{i\in I}\Sigma_i$ to denote a mixed strategy profile. Define $\sigma_{-i}\in\Sigma_{-i}=\prod_{j\neq i}\Sigma_j$ as the mixed strategy profile except player $i$.
+- $n$ ISPs choose bandwidth outputs $q_i \ge 0$ at increasing cost $C_i(q_i)$ and face a single decreasing market price $P(Q)$ where $Q = \sum_{j=1}^n q_j$.
+- Profit (utility) for ISP $i$:
 
-Following expected utility theory, the payoff function is $u_i(\sigma)=\int_{S}u_i(s)d\sigma(s)$.
+$$
+F_i(q_1, \dots, q_n) = q_i P(q_1 + \dots + q_n) - C_i(q_i)
+$$
 
+- **Equilibrium & corner-solution caveat**: Maximizing $F_i(q_i, q_{-i})$ over $q_i \ge 0$ via $\frac{\partial F_i}{\partial q_i} = 0$ requires verifying differentiability, an interior optimum ($q_i > 0$), and concavity/second-order sufficiency, because a corner solution $q_i = 0$ can be optimal.
+  - *Counterexample*: With $P(Q) = \max(1 - Q, 0)$, $C_i(q_i) = 2 q_i$, and all other firms at $0$, any $q_i > 0$ incurs a strict loss; the unique optimum is $q_i^* = 0$ (right derivative $-1 < 0$).
 
-## Cournot Model of Oligopoly (Duopoly when $n=2$)
+---
 
-***Example:*** 
+## Quick Self-Check
 
-- $n$ ISPs offer their service (bandwidth) to customers (the classic **duopoly** corresponds to the special case $n=2$).
-
-- The cost to ISP $i$ of producing $q_i \ge 0$ units of bandwidth is $C_i(q_i)$, where $C_i$ is an increasing function.
-- The bandwidth is sold at a single price $P(Q)$ where $Q = \sum_{j=1}^n q_j$ is the total output and $P$ is a decreasing function unless it is already zero.
-- If the output of each ISP $i$ is $q_i$, then the price is $P(q_1+\dots+q_n)$, so the revenue of ISP $i$ is $q_i P(q_1+\dots+q_n)$.
-- Thus ISP $i$'s profit, equal to its revenue minus its cost, is
-  $$F_i(q_1,\dots,q_n)=q_iP(q_1+\dots+q_n)-C_i(q_i)$$
-- The ISP Game:
-  - Players: the $n$ ISPs.
-  - Actions: player $i$'s action is its own non-negative output $q_i \ge 0$ (while $(q_1,\dots,q_n)$ is the joint action profile of all players).
-  - Utilities: ISPs' preferences are represented by their profits $F_1,\dots,F_n$.
-
-***Solving for equilibrium:***
-
-Every ISP $i$ seeks to maximize $F_i(q_i, q_{-i})$ over $q_i \ge 0$. Solving via the first-order condition $\frac{\partial F_i}{\partial q_i}=0$ requires verifying differentiability, an interior optimum ($q_i > 0$), and optimality (e.g., concavity / second-order conditions), since a corner solution $q_i = 0$ can also be optimal.
-
-*Corner-solution counterexample:* Let $P(Q) = \max(1 - Q, 0)$ and $C_i(q_i) = 2q_i$ with all other firms producing $0$. This satisfies the monotonicity assumptions above, yet any positive output $q_i > 0$ yields a strict loss; the unique optimal output is $q_i^* = 0$, where the right derivative of profit at $0$ is $-1 < 0$.
+1. **What defines a Nash equilibrium in one sentence?** A strategy profile in which every player's chosen strategy is a best response to the strategies of all other players, so no player can improve payoff by unilaterally deviating.
+2. **Why does Matching Pennies require indifference ($1 - 2q = 2q - 1$) at its mixed equilibrium?** If one pure action yielded a strictly higher expected payoff, the opponent would know player 1's deterministic best response and deviate profitably to exploit it.
+3. **What conditions does Nash's Existence Theorem require?** A finite number of players, each with a finite set of pure strategies—guaranteeing at least one mixed-strategy Nash equilibrium.

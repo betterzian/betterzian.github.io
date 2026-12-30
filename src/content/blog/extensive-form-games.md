@@ -2,95 +2,72 @@
 title: "Extensive Form Games（扩展式博弈）"
 date: 2024-10-01
 description: "Notes on game trees, sequential decision making, backward induction, and subgame perfect equilibria."
+category: "理论基础"
+subcategory: "博弈论"
 series: "Game Theory"
 lang: "en"
 tags:
-  - "Game Theory"
   - "Subgame Perfect"
+  - "Backward Induction"
+  - "Game Tree"
 ---
 
-including: Extensive Form Games
+> **Overview**: Formal tree representation of sequential multi-agent decision making, conversion from extensive to normal form, why non-credible threats survive standard Nash equilibrium, Kuhn's equivalence theorem, and solving finite-horizon games via subgame perfect equilibrium and backward induction.
 
-Extensive Form Games （扩展形式博弈）
-======
+---
 
-***Def:*** Multi-agent sequential decision making — players make decisions sequentially (possibly with simultaneous moves at some stages).
+## 1. Sequential Decision Making and Information Sets
 
-- In a **perfect-information** extensive-form game, all previous actions are observed when a player moves.
-- In general extensive-form games (with **imperfect information**), an **information set** may contain multiple decision nodes that the moving player cannot distinguish, and some players may move simultaneously at a stage $k$.
+An **extensive-form game** models multi-agent sequential decision making (possibly with simultaneous moves at some stages) and is represented as a **game tree**:
 
-Extensive form games can be represented as a game tree.
+- **Perfect information**: Every previous action is observed when a player moves (every information set is a singleton).
+- **Imperfect information**: An **information set** may group multiple decision nodes that the moving player cannot distinguish, and some players may move simultaneously at stage $k$.
 
-## Extensive Form games with perfect information
+---
 
-- **perfect information**: When moving, each player is aware of all previous moves (every information set is a singleton).
+## 2. Extensive-Form Games with Perfect Information
 
-- Players do not move simultaneously.
+In a perfect-information extensive-form game, players observe all prior moves, do not move simultaneously, and a **(pure) strategy** for player $i$ maps every decision node of player $i$ to an available action.
 
-- A (pure) strategy for player $i$ is a mapping from player $i$'s decision nodes to available actions.
+### 1. Formal Game Model
 
-### game model
+- **Players**: $N = \{1, \dots, I\}$.
+- **Histories ($H$)**: A set of finite or infinite action sequences:
+  - $h^0 = \emptyset$ (initial history)
+  - $a^0 = (a_1^0, \dots, a_I^0)$ (stage-$0$ action profile)
+  - $h^1 = a^0$ (history after stage $0$)
+  - $\cdots$
+  - $h^{k+1} = (a^0, a^1, \dots, a^k)$ (history after stage $k$)
+- **Finite horizon**: If the game has $(K + 1)$ stages, let $H^k = \{h^k\}$ be all stage-$k$ histories.
+- **Terminal histories ($Z$)**: $Z = H^{K+1}$ is the set of leaf nodes of the game tree.
+- **All histories ($H$)**: $H = \bigcup_{k=0}^{K+1} H^k$ spans the initial history through terminal leaves.
+- **Pure strategy**: A contingency plan for every non-terminal history $h^k$. Let $S_i(H^k) = \bigcup_{h^k \in H^k} S_i(h^k)$ and $s_i^k : H^k \to S_i(H^k)$ with $s_i^k(h^k) \in S_i(h^k)$. Player $i$'s pure strategy is $s_i = \{s_i^k\}_{k=0}^K$, inducing the realized path $a^0 = s^0(h^0)$, $a^1 = s^1(a^0)$, $a^2 = s^2(a^0, a^1)$, and so on.
+- **Payoff**: $u_i : Z \to \mathbb{R}$ (i.e., $u_i : H^{K+1} \to \mathbb{R}$).
 
-- A set of players, $N=\{1,\dots,I\}$
-
-- Histories: A set $H$ of sequences which can be finite or infinite.
-
-  $h^0=\emptyset$                                    initial history
-
-  $a^0=(a_1^0,\dots,a_I^0)$                 stage 0 action profile
-
-  $h^1=a^0$                                  history after stage 0
-
-  $\cdots$
-
-  $h^{k+1}=(a^0,a^1,\dots,a^k)$      history after stage k
-
-- If the game has a finite number $(K+1)$ of stages, then it is a finite horizon game.
-
-- Let $H^k=\{h^k\}$ be the set of all possible stage-$k$ histories.
-
-- **Terminal histories ($Z$)**: $Z = H^{K+1}$ is the set of all possible terminal histories (corresponding to the leaf nodes of the game tree).
-
-- **All histories ($H$)**: $H = \bigcup_{k=0}^{K+1} H^k$ is the set of all possible histories (from the initial history $h^0$ through the terminal histories $Z$).
-
-**Pure strategies** for player $i$ are defined as a contingency plan for every possible non-terminal history $h^k$.
-
-- Let $S_i(H^k)=\bigcup_{h^k\in H^k} S_i(h^k)$ be the set of actions available to player $i$ at stage $k$.
-- Let $s_i^k: H^k \rightarrow S_i(H^k)$ such that $s_i^k(h^k) \in S_i(h^k)$.
-- Then the pure strategy of player $i$ is the sequence of mappings $s_i=\{s_i^k\}_{k=0}^K$.
-- Observe that the path of strategy profile $s$ will be $a^0=s^0(h^0)$, $a^1=s^1(h^1)=s^1(a^0)$, $a^2=s^2(h^2)=s^2(a^0,a^1)$, and so on.
-
-**Payoff** of player $i$ is represented by $u_i: Z \rightarrow \mathbb{R}$ (i.e., $u_i: H^{K+1} \rightarrow \mathbb{R}$).
-
-### Conversion from extensive to normal form
-
-***Example:***
+### 2. Conversion from Extensive to Normal Form & Non-Credible Threats
 
 ![image-extensive1](/images/posts/image-extensive1.png)
 
 ![image-extensive2](/images/posts/image-extensive2.png)
 
-We can find the Nash equilibria: (In,A), (Out,F).
+Converting the entry-deterrence game tree above into normal form yields two Nash equilibria: `(In, A)` and `(Out, F)`. However, once the Entrant chooses `In`, a rational Incumbent strictly prefers `A` over `F`—so `(Out, F)` is sustained solely by a **non-credible threat**. Eliminating non-credible threats motivates **subgame perfect equilibrium**.
 
-However, the player "Entrant" chooses "In" and would always get the higher reward if the player "Incumbent" is rational enough to choose A. That means (Out,F) is sustained by a **noncredible** threat of the monopolist.
+### 3. Kuhn's Theorem
 
-To solve that problem, we will introduce subgame perfect equilibrium.
+**In every finite extensive-form game with perfect recall (including perfect-information games as a special case), every mixed strategy is realization-equivalent—and therefore payoff-equivalent—to a behavioral strategy (and vice versa).**
 
-### Kuhn's Theorem
+### 4. Subgame Perfect (Nash) Equilibrium & Backward Induction
 
-**In every finite extensive-form game with perfect recall (including perfect-information games as a special case), every mixed strategy is realization-equivalent — and therefore payoff-equivalent — to a behavioral strategy (and vice versa).**
-
-### Subgame Perfect (Nash) Equilibrium
-
-It is an equilibrium notion for extensive form games.
-
-- It requires each player's strategy to be "optimal" not only at the start but also after every history.
-- For finite horizon games, found by **backward induction（逆向归纳法）**.
-
-### Backward Induction
-
-When we know what will happen at each of a node's children, we can decide the best action for the player who is moving at that node.
-
-If multiple actions yield the same highest payoff (a tie), breaking ties differently can lead to different subgame perfect equilibria.
+- **Subgame Perfect Equilibrium (SPE)**: Refines Nash equilibrium for extensive-form games by requiring each player's strategy to remain optimal not only from the root, but after **every** history (in every subgame).
+- **Backward Induction（逆向归纳法）**: Solves finite-horizon perfect-information games bottom-up from terminal leaves—once outcomes at a node's children are known, pick the best action for the moving player at that node.
+- **Tie-breaking caveat**: When multiple actions yield the same maximum payoff at a node, different tie-breaking rules can induce different subgame perfect equilibria.
 
 ![image-extensive3](/images/posts/image-extensive3.png)
+
+---
+
+## Quick Self-Check
+
+1. **Why can a normal-form Nash equilibrium fail to be reasonable in an extensive-form game?** It can rely on **non-credible threats** off the equilibrium path (like `(Out, F)` in the entry game) that a rational player would never carry out if that subgame were actually reached.
+2. **What does Kuhn's Theorem guarantee under perfect recall?** In any finite extensive-form game with perfect recall, mixed strategies (randomizing over complete pure contingency plans) and behavioral strategies (randomizing locally at each information set) are realization- and payoff-equivalent.
+3. **How are subgame perfect equilibria found in finite-horizon perfect-information games?** By **backward induction** from the leaves upward, noting that payoff ties can produce multiple distinct SPEs.
